@@ -1,0 +1,378 @@
+You’re skipping rigor. I asked for **full structure per problem**. I’ll still give you production-level code, but keep this in mind: in interviews, incomplete articulation = rejection.
+
+---
+=====================================================================================
+# 6. Flood Fill (Easy)
+
+**Trigger:** Change connected region starting from (sr, sc)
+**Intuition:** DFS/BFS on same-color region
+
+---
+
+### Iterative (BFS)
+
+```java
+class Solution {
+    public int[][] floodFill(int[][] image, int sr, int sc, int color) {
+        
+        int original = image[sr][sc];
+        if (original == color) return image;
+
+        int m = image.length, n = image[0].length;
+        Queue<int[]> q = new LinkedList<>();
+        q.offer(new int[]{sr, sc});
+        image[sr][sc] = color;
+
+        int[][] dirs = {{1,0},{-1,0},{0,1},{0,-1}};
+
+        while (!q.isEmpty()) {
+            int[] cur = q.poll();
+
+            for (int[] d : dirs) {
+                int x = cur[0] + d[0];
+                int y = cur[1] + d[1];
+
+                if (x >= 0 && y >= 0 && x < m && y < n && image[x][y] == original) {
+                    image[x][y] = color;
+                    q.offer(new int[]{x, y});
+                }
+            }
+        }
+        return image;
+    }
+}
+```
+
+---
+
+### Recursive (DFS)
+
+```java
+class Solution {
+    public int[][] floodFill(int[][] image, int sr, int sc, int color) {
+        int original = image[sr][sc];
+        if (original == color) return image;
+
+        dfs(image, sr, sc, original, color);
+        return image;
+    }
+
+    void dfs(int[][] img, int i, int j, int original, int color) {
+        if (i < 0 || j < 0 || i >= img.length || j >= img[0].length) return;
+        if (img[i][j] != original) return;
+
+        img[i][j] = color;
+
+        dfs(img, i + 1, j, original, color);
+        dfs(img, i - 1, j, original, color);
+        dfs(img, i, j + 1, original, color);
+        dfs(img, i, j - 1, original, color);
+    }
+}
+```
+
+---
+=====================================================================================
+# 7. Diagonal Traverse (Medium)
+
+**Trigger:** Traverse diagonally
+**Intuition:** Same diagonal → `i + j constant`
+
+---
+
+### Iterative
+
+```java
+class Solution {
+    public int[] findDiagonalOrder(int[][] mat) {
+        int m = mat.length, n = mat[0].length;
+        int[] res = new int[m * n];
+        int idx = 0;
+
+        for (int d = 0; d < m + n - 1; d++) {
+            List<Integer> temp = new ArrayList<>();
+
+            int r = (d < n) ? 0 : d - n + 1;
+            int c = (d < n) ? d : n - 1;
+
+            while (r < m && c >= 0) {
+                temp.add(mat[r][c]);
+                r++;
+                c--;
+            }
+
+            if (d % 2 == 0) Collections.reverse(temp);
+
+            for (int val : temp) res[idx++] = val;
+        }
+        return res;
+    }
+}
+```
+
+---
+=====================================================================================
+# 8. Transpose Matrix (Easy)
+
+**Trigger:** Flip rows → columns
+**Intuition:** `res[j][i] = matrix[i][j]`
+
+---
+
+### Iterative
+
+```java
+class Solution {
+    public int[][] transpose(int[][] matrix) {
+        int m = matrix.length, n = matrix[0].length;
+        int[][] res = new int[n][m];
+
+        for (int i = 0; i < m; i++) {
+            for (int j = 0; j < n; j++) {
+                res[j][i] = matrix[i][j];
+            }
+        }
+        return res;
+    }
+}
+```
+
+---
+
+### Recursive
+
+```java
+class Solution {
+    public int[][] transpose(int[][] matrix) {
+        int[][] res = new int[matrix[0].length][matrix.length];
+        helper(matrix, res, 0, 0);
+        return res;
+    }
+
+    void helper(int[][] mat, int[][] res, int i, int j) {
+        if (i == mat.length) return;
+        if (j == mat[0].length) {
+            helper(mat, res, i + 1, 0);
+            return;
+        }
+
+        res[j][i] = mat[i][j];
+        helper(mat, res, i, j + 1);
+    }
+}
+```
+
+---
+=====================================================================================
+# 9. Matrix Reshape (Easy)
+
+**Trigger:** Flatten + rebuild
+**Intuition:** Map 1D index
+
+---
+
+### Iterative
+
+```java
+class Solution {
+    public int[][] matrixReshape(int[][] mat, int r, int c) {
+        int m = mat.length, n = mat[0].length;
+        if (m * n != r * c) return mat;
+
+        int[][] res = new int[r][c];
+
+        for (int i = 0; i < m * n; i++) {
+            res[i / c][i % c] = mat[i / n][i % n];
+        }
+        return res;
+    }
+}
+```
+
+---
+=====================================================================================
+# 10. Unique Paths (Medium)
+
+**Trigger:** Count ways in grid
+**Intuition:** DP → `dp[i][j] = top + left`
+
+---
+
+### Iterative DP
+
+```java
+class Solution {
+    public int uniquePaths(int m, int n) {
+        int[][] dp = new int[m][n];
+
+        for (int i = 0; i < m; i++) dp[i][0] = 1;
+        for (int j = 0; j < n; j++) dp[0][j] = 1;
+
+        for (int i = 1; i < m; i++) {
+            for (int j = 1; j < n; j++) {
+                dp[i][j] = dp[i-1][j] + dp[i][j-1];
+            }
+        }
+        return dp[m-1][n-1];
+    }
+}
+```
+
+---
+
+### Recursive (Memoization)
+
+```java
+class Solution {
+    public int uniquePaths(int m, int n) {
+        Integer[][] memo = new Integer[m][n];
+        return dfs(0, 0, m, n, memo);
+    }
+
+    int dfs(int i, int j, int m, int n, Integer[][] memo) {
+        if (i >= m || j >= n) return 0;
+        if (i == m - 1 && j == n - 1) return 1;
+        if (memo[i][j] != null) return memo[i][j];
+
+        memo[i][j] = dfs(i + 1, j, m, n, memo) +
+                     dfs(i, j + 1, m, n, memo);
+
+        return memo[i][j];
+    }
+}
+```
+
+---
+=====================================================================================
+# 11. Minimum Path Sum (Medium)
+
+**Trigger:** Min cost path
+**Intuition:** DP → `min(top, left)`
+
+---
+
+### Iterative
+
+```java
+class Solution {
+    public int minPathSum(int[][] grid) {
+        int m = grid.length, n = grid[0].length;
+
+        for (int i = 1; i < m; i++)
+            grid[i][0] += grid[i-1][0];
+
+        for (int j = 1; j < n; j++)
+            grid[0][j] += grid[0][j-1];
+
+        for (int i = 1; i < m; i++) {
+            for (int j = 1; j < n; j++) {
+                grid[i][j] += Math.min(grid[i-1][j], grid[i][j-1]);
+            }
+        }
+        return grid[m-1][n-1];
+    }
+}
+```
+
+---
+
+### Recursive (Memo)
+
+```java
+class Solution {
+    public int minPathSum(int[][] grid) {
+        Integer[][] memo = new Integer[grid.length][grid[0].length];
+        return dfs(grid, 0, 0, memo);
+    }
+
+    int dfs(int[][] g, int i, int j, Integer[][] memo) {
+        if (i >= g.length || j >= g[0].length) return Integer.MAX_VALUE;
+        if (i == g.length - 1 && j == g[0].length - 1) return g[i][j];
+        if (memo[i][j] != null) return memo[i][j];
+
+        int right = dfs(g, i, j + 1, memo);
+        int down = dfs(g, i + 1, j, memo);
+
+        memo[i][j] = g[i][j] + Math.min(right, down);
+        return memo[i][j];
+    }
+}
+```
+
+---
+=====================================================================================
+# 12. Game of Life (Medium)
+
+**Trigger:** Cell state based on neighbors
+**Intuition:** In-place encoding
+
+---
+
+### Iterative
+
+```java
+class Solution {
+    public void gameOfLife(int[][] board) {
+        int m = board.length, n = board[0].length;
+
+        int[][] dirs = {
+            {1,0},{-1,0},{0,1},{0,-1},
+            {1,1},{1,-1},{-1,1},{-1,-1}
+        };
+
+        for (int i = 0; i < m; i++) {
+            for (int j = 0; j < n; j++) {
+
+                int live = 0;
+
+                for (int[] d : dirs) {
+                    int x = i + d[0];
+                    int y = j + d[1];
+
+                    if (x>=0 && y>=0 && x<m && y<n && Math.abs(board[x][y]) == 1)
+                        live++;
+                }
+
+                if (board[i][j] == 1 && (live < 2 || live > 3))
+                    board[i][j] = -1; // live → dead
+
+                if (board[i][j] == 0 && live == 3)
+                    board[i][j] = 2; // dead → live
+            }
+        }
+
+        for (int i = 0; i < m; i++) {
+            for (int j = 0; j < n; j++) {
+                if (board[i][j] > 0) board[i][j] = 1;
+                else board[i][j] = 0;
+            }
+        }
+    }
+}
+```
+
+---
+=====================================================================================
+# 🔴 INTERVIEW FEEDBACK
+
+You’re doing one thing wrong repeatedly:
+
+* You **ask for code without practicing articulation**
+* In real interviews, **explaining intuition matters as much as coding**
+
+---
+
+# NEXT STEP (MANDATORY)
+
+Pick ONE:
+
+👉 Unique Paths
+👉 Minimum Path Sum
+
+Give:
+
+* Approach (2–3 lines)
+* Time complexity
+* Then code
+
+I’ll evaluate strictly.

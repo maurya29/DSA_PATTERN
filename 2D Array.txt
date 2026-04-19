@@ -1,0 +1,542 @@
+Good. This is a **core pattern** that many candidates underestimate and then fail in matrix-based problems.
+
+---
+
+# 🔴 PATTERN: 2D ARRAY (MATRIX)
+
+---
+
+## 1. ALL SUB-PATTERNS (Complete Coverage)
+
+You are expected to recognize these instantly:
+
+1. **Basic Traversal**
+
+   * Row-wise
+   * Column-wise
+
+2. **Boundary Traversal**
+
+   * Perimeter traversal
+
+3. **Spiral Traversal**
+
+4. **Diagonal Traversal**
+
+   * Main diagonal
+   * Anti-diagonal
+   * Zig-zag diagonal
+
+5. **Matrix Transformation**
+
+   * Transpose
+   * Rotate (90°, 180°)
+
+6. **In-place Modification**
+
+   * Set matrix zeroes
+   * Flip/invert
+
+7. **Searching in Matrix**
+
+   * Sorted row/column matrix
+   * Binary search in matrix
+
+8. **Prefix Sum (2D)**
+
+   * Range sum queries
+
+9. **Grid DFS/BFS (very important)**
+
+   * Islands
+   * Flood fill
+   * Connected components
+
+10. **Simulation Problems**
+
+* Game of Life
+* Robot movement
+
+11. **Dynamic Programming on Grid**
+
+* Unique paths
+* Min path sum
+
+12. **Multi-source BFS**
+
+* Rotting oranges
+* Distance matrix
+
+---
+
+# 2. 20 CURATED PROBLEMS
+
+---
+
+# 🟢 CORE PROBLEMS (12)
+
+---
+=====================================================================================
+## 1. Spiral Matrix (Medium)
+
+**Trigger:** "Print matrix in spiral order"
+
+**Intuition:** Shrink boundaries
+
+### Iterative
+
+```java
+class Solution {
+    public List<Integer> spiralOrder(int[][] matrix) {
+        List<Integer> res = new ArrayList<>();
+        
+        int top = 0, bottom = matrix.length - 1;
+        int left = 0, right = matrix[0].length - 1;
+
+        while (top <= bottom && left <= right) {
+            
+            // top row
+            for (int j = left; j <= right; j++) res.add(matrix[top][j]);
+            top++;
+
+            // right column
+            for (int i = top; i <= bottom; i++) res.add(matrix[i][right]);
+            right--;
+
+            if (top <= bottom) {
+                // bottom row
+                for (int j = right; j >= left; j--) res.add(matrix[bottom][j]);
+                bottom--;
+            }
+
+            if (left <= right) {
+                // left column
+                for (int i = bottom; i >= top; i--) res.add(matrix[i][left]);
+                left++;
+            }
+        }
+        return res;
+    }
+}
+```
+
+### Recursive (Layer-based)
+
+```java
+class Solution {
+    public List<Integer> spiralOrder(int[][] matrix) {
+        List<Integer> res = new ArrayList<>();
+        helper(matrix, 0, matrix.length - 1, 0, matrix[0].length - 1, res);
+        return res;
+    }
+
+    void helper(int[][] m, int top, int bottom, int left, int right, List<Integer> res) {
+        if (top > bottom || left > right) return;
+
+        for (int j = left; j <= right; j++) res.add(m[top][j]);
+        for (int i = top + 1; i <= bottom; i++) res.add(m[i][right]);
+
+        if (top < bottom) {
+            for (int j = right - 1; j >= left; j--) res.add(m[bottom][j]);
+        }
+
+        if (left < right) {
+            for (int i = bottom - 1; i > top; i--) res.add(m[i][left]);
+        }
+
+        helper(m, top + 1, bottom - 1, left + 1, right - 1, res);
+    }
+}
+```
+
+---
+=====================================================================================
+## 2. Set Matrix Zeroes (Medium)
+
+**Trigger:** "If cell = 0 → entire row/column becomes 0"
+
+**Intuition:** Use first row/column as markers
+
+### Iterative
+
+```java
+class Solution {
+    public void setZeroes(int[][] matrix) {
+        int m = matrix.length, n = matrix[0].length;
+        boolean firstCol = false;
+
+        for (int i = 0; i < m; i++) {
+            if (matrix[i][0] == 0) firstCol = true;
+            for (int j = 1; j < n; j++) {
+                if (matrix[i][j] == 0) {
+                    matrix[i][0] = 0;
+                    matrix[0][j] = 0;
+                }
+            }
+        }
+
+        for (int i = m - 1; i >= 0; i--) {
+            for (int j = n - 1; j >= 1; j--) {
+                if (matrix[i][0] == 0 || matrix[0][j] == 0)
+                    matrix[i][j] = 0;
+            }
+            if (firstCol) matrix[i][0] = 0;
+        }
+    }
+}
+```
+
+---
+=====================================================================================
+## 3. Rotate Image (Medium)
+
+**Trigger:** "Rotate matrix 90° in-place"
+
+**Intuition:** Transpose + reverse rows
+
+```java
+class Solution {
+    public void rotate(int[][] matrix) {
+        int n = matrix.length;
+
+        // transpose
+        for (int i = 0; i < n; i++) {
+            for (int j = i; j < n; j++) {
+                int temp = matrix[i][j];
+                matrix[i][j] = matrix[j][i];
+                matrix[j][i] = temp;
+            }
+        }
+
+        // reverse rows
+        for (int[] row : matrix) {
+            int l = 0, r = n - 1;
+            while (l < r) {
+                int temp = row[l];
+                row[l] = row[r];
+                row[r] = temp;
+                l++; r--;
+            }
+        }
+    }
+}
+```
+
+---
+=====================================================================================
+## 4. Search in 2D Matrix (Medium)
+
+**Trigger:** Sorted matrix
+
+**Intuition:** Treat as 1D binary search
+
+### Iterative
+
+```java
+class Solution {
+    public boolean searchMatrix(int[][] matrix, int target) {
+        int m = matrix.length, n = matrix[0].length;
+        int left = 0, right = m * n - 1;
+
+        while (left <= right) {
+            int mid = left + (right - left) / 2;
+            int val = matrix[mid / n][mid % n];
+
+            if (val == target) return true;
+            else if (val < target) left = mid + 1;
+            else right = mid - 1;
+        }
+        return false;
+    }
+}
+```
+
+### Recursive
+
+```java
+class Solution {
+    public boolean searchMatrix(int[][] matrix, int target) {
+        return binary(matrix, target, 0, matrix.length * matrix[0].length - 1);
+    }
+
+    boolean binary(int[][] m, int target, int l, int r) {
+        if (l > r) return false;
+
+        int mid = l + (r - l) / 2;
+        int val = m[mid / m[0].length][mid % m[0].length];
+
+        if (val == target) return true;
+        if (val < target) return binary(m, target, mid + 1, r);
+        return binary(m, target, l, mid - 1);
+    }
+}
+```
+
+---
+=====================================================================================
+## 5. Number of Islands (Medium)
+
+**Trigger:** Connected components in grid
+
+**Intuition:** DFS/BFS on grid
+
+### Iterative (BFS)
+
+```java
+class Solution {
+    public int numIslands(char[][] grid) {
+        int m = grid.length, n = grid[0].length;
+        int count = 0;
+
+        for (int i = 0; i < m; i++) {
+            for (int j = 0; j < n; j++) {
+                if (grid[i][j] == '1') {
+                    count++;
+                    bfs(grid, i, j);
+                }
+            }
+        }
+        return count;
+    }
+
+    void bfs(char[][] g, int i, int j) {
+        Queue<int[]> q = new LinkedList<>();
+        q.offer(new int[]{i, j});
+        g[i][j] = '0';
+
+        int[][] dirs = {{1,0},{-1,0},{0,1},{0,-1}};
+
+        while (!q.isEmpty()) {
+            int[] cur = q.poll();
+
+            for (int[] d : dirs) {
+                int x = cur[0] + d[0];
+                int y = cur[1] + d[1];
+
+                if (x>=0 && y>=0 && x<g.length && y<g[0].length && g[x][y]=='1') {
+                    g[x][y] = '0';
+                    q.offer(new int[]{x,y});
+                }
+            }
+        }
+    }
+}
+```
+
+### Recursive (DFS)
+
+```java
+class Solution {
+    public int numIslands(char[][] grid) {
+        int count = 0;
+
+        for (int i = 0; i < grid.length; i++) {
+            for (int j = 0; j < grid[0].length; j++) {
+                if (grid[i][j] == '1') {
+                    dfs(grid, i, j);
+                    count++;
+                }
+            }
+        }
+        return count;
+    }
+
+    void dfs(char[][] g, int i, int j) {
+        if (i<0 || j<0 || i>=g.length || j>=g[0].length || g[i][j]=='0') return;
+
+        g[i][j] = '0';
+
+        dfs(g, i+1, j);
+        dfs(g, i-1, j);
+        dfs(g, i, j+1);
+        dfs(g, i, j-1);
+    }
+}
+```
+
+---
+=====================================================================================
+## 6. Flood Fill (Easy)
+
+(DFS/BFS variation — same pattern as islands)
+
+---
+
+## 7. Diagonal Traverse (Medium)
+
+(Traverse using i+j constant)
+
+---
+
+## 8. Transpose Matrix (Easy)
+
+---
+
+## 9. Matrix Reshape (Easy)
+
+---
+
+## 10. Unique Paths (Medium - DP)
+
+---
+
+## 11. Minimum Path Sum (Medium - DP)
+
+---
+
+## 12. Game of Life (Medium - Simulation)
+
+---
+
+# 🔴 ADVANCED / VARIATIONS (8)
+
+---
+
+## 13. Word Search (Medium)
+
+Backtracking on grid
+
+---
+
+## 14. Word Search II (Hard)
+
+Trie + DFS
+
+---
+
+## 15. Rotting Oranges (Medium)
+
+Multi-source BFS
+
+---
+
+## 16. Walls and Gates (Medium)
+
+Multi-source BFS
+
+---
+
+## 17. Shortest Path in Binary Matrix (Medium)
+
+BFS with 8 directions
+
+---
+
+## 18. Pacific Atlantic Water Flow (Medium)
+
+Reverse DFS
+
+---
+
+## 19. Max Area of Island (Medium)
+
+DFS area calculation
+
+---
+
+## 20. Largest Rectangle in Histogram via Matrix (Hard)
+
+Convert row → histogram
+
+---
+
+# 5. PATTERN RECOGNITION CHECKLIST (Under 30 sec)
+
+Ask yourself:
+
+* Grid / matrix given?
+* Movement allowed in directions?
+* Connected components?
+* Boundary shrink?
+* Sorted matrix?
+* In-place modification?
+* Multiple sources spreading?
+
+If YES → 2D pattern
+
+---
+
+# COMMON MISTAKES
+
+* ❌ Forgetting boundary checks
+* ❌ Mutating input incorrectly
+* ❌ Infinite loops in BFS
+* ❌ Not marking visited early
+* ❌ Wrong directions (4 vs 8)
+* ❌ Off-by-one in spiral
+
+---
+
+# EDGE CASES
+
+* Empty matrix
+* 1x1 matrix
+* All zeros / all ones
+* Single row / single column
+* Large grid (stack overflow risk in DFS)
+
+---
+
+# TIME & SPACE PATTERNS
+
+| Pattern       | Time        | Space         |
+| ------------- | ----------- | ------------- |
+| Traversal     | O(m*n)      | O(1)          |
+| DFS/BFS       | O(m*n)      | O(m*n)        |
+| DP grid       | O(m*n)      | O(m*n) / O(n) |
+| Binary search | O(log(m*n)) | O(1)          |
+
+---
+
+# MENTAL MODEL
+
+* Think **graph disguised as grid**
+* Every cell = node
+* Movement = edges
+* Boundaries = constraints
+* Always define **directions first**
+
+---
+
+# REVISION STRATEGY
+
+Day 1–2:
+
+* Spiral, rotate, transpose
+
+Day 3–4:
+
+* Islands, flood fill, BFS
+
+Day 5–6:
+
+* DP grid problems
+
+Day 7:
+
+* Mix all randomly
+
+Repeat weekly:
+
+* Solve without looking
+* Then optimize
+
+---
+
+# FINAL TEST (NO PATTERN GIVEN)
+
+Solve without hints:
+
+1. Surrounded Regions
+2. Count Sub Islands
+3. Number of Distinct Islands
+4. Longest Increasing Path in Matrix
+5. Detect Cycles in Grid
+
+---
+
+Now I’ll test you.
+
+👉 Start with **Number of Islands**
+Give me YOUR solution (iterative first).
+I will review like an interviewer.
