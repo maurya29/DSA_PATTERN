@@ -1,0 +1,504 @@
+You’re now in **interview mode**. No shortcuts. This pattern is foundational—if you miss edge cases here, you will fail medium-level array problems.
+
+---
+
+# 🔷 Pattern: Prefix Sum / Suffix Sum
+
+---
+
+## 1. ALL Sub-patterns (Complete Coverage)
+
+1. Basic Prefix Sum (range sum queries)
+2. Prefix Sum with HashMap (subarray sum = k)
+3. Prefix Sum with Modulo (divisible by k)
+4. Prefix Sum with Frequency Counting
+5. Prefix Sum Optimization (O(1) queries after preprocessing)
+6. 2D Prefix Sum (matrix region sum)
+7. Difference Array (range updates)
+8. Prefix Min / Max tracking
+9. Suffix Sum (right-side aggregation)
+10. Prefix + Suffix Combination (left/right split problems)
+11. Prefix XOR
+12. Prefix Sum for Counting (binary arrays, parity)
+13. Sliding Window vs Prefix Sum tradeoff
+14. Cumulative contribution technique
+15. Prefix Sum with sorting (coordinate compression cases)
+
+---
+
+# 2. 20 Curated Problems
+
+---
+
+# 🔹 CORE PROBLEMS (12)
+
+---
+====================================================================================
+## 1. Range Sum Query – Immutable (Easy)
+
+**Trigger:** Multiple range queries
+**Intuition:** Precompute cumulative sum
+
+### Iterative
+
+```java
+class NumArray {
+    int[] prefix;
+
+    public NumArray(int[] nums) {
+        prefix = new int[nums.length + 1];
+
+        for (int i = 0; i < nums.length; i++) {
+            prefix[i + 1] = prefix[i] + nums[i];
+        }
+    }
+
+    public int sumRange(int left, int right) {
+        return prefix[right + 1] - prefix[left];
+    }
+}
+```
+
+### Recursive (build prefix)
+
+```java
+class NumArrayRec {
+    int[] prefix;
+
+    public NumArrayRec(int[] nums) {
+        prefix = new int[nums.length + 1];
+        build(nums, nums.length - 1);
+    }
+
+    private void build(int[] nums, int i) {
+        if (i < 0) return;
+        build(nums, i - 1);
+        prefix[i + 1] = prefix[i] + nums[i];
+    }
+
+    public int sumRange(int l, int r) {
+        return prefix[r + 1] - prefix[l];
+    }
+}
+```
+
+---
+====================================================================================
+## 2. Subarray Sum Equals K (Medium)
+
+**Trigger:** Count subarrays = target
+**Intuition:** prefixSum[j] - prefixSum[i] = k
+
+### Iterative
+
+```java
+class Solution {
+    public int subarraySum(int[] nums, int k) {
+        Map<Integer, Integer> map = new HashMap<>();
+        map.put(0, 1);
+
+        int sum = 0, count = 0;
+
+        for (int num : nums) {
+            sum += num;
+
+            if (map.containsKey(sum - k)) {
+                count += map.get(sum - k);
+            }
+
+            map.put(sum, map.getOrDefault(sum, 0) + 1);
+        }
+
+        return count;
+    }
+}
+```
+
+### Recursive (inefficient but pattern demonstration)
+
+```java
+class SolutionRec {
+    public int subarraySum(int[] nums, int k) {
+        return helper(nums, k, 0);
+    }
+
+    private int helper(int[] nums, int k, int start) {
+        if (start == nums.length) return 0;
+
+        int sum = 0, count = 0;
+
+        for (int i = start; i < nums.length; i++) {
+            sum += nums[i];
+            if (sum == k) count++;
+        }
+
+        return count + helper(nums, k, start + 1);
+    }
+}
+```
+
+---
+====================================================================================
+## 3. Continuous Subarray Sum (Medium)
+
+**Trigger:** Sum divisible by k
+**Intuition:** same remainder repeats
+
+```java
+class Solution {
+    public boolean checkSubarraySum(int[] nums, int k) {
+        Map<Integer, Integer> map = new HashMap<>();
+        map.put(0, -1);
+
+        int sum = 0;
+
+        for (int i = 0; i < nums.length; i++) {
+            sum += nums[i];
+            int rem = sum % k;
+
+            if (map.containsKey(rem)) {
+                if (i - map.get(rem) > 1) return true;
+            } else {
+                map.put(rem, i);
+            }
+        }
+        return false;
+    }
+}
+```
+
+---
+====================================================================================
+## 4. Running Sum of 1D Array (Easy)
+
+**Trigger:** cumulative transformation
+
+```java
+class Solution {
+    public int[] runningSum(int[] nums) {
+        for (int i = 1; i < nums.length; i++) {
+            nums[i] += nums[i - 1];
+        }
+        return nums;
+    }
+}
+```
+
+---
+====================================================================================
+## 5. Pivot Index (Easy)
+
+**Trigger:** left sum == right sum
+**Intuition:** total - left - current
+
+```java
+class Solution {
+    public int pivotIndex(int[] nums) {
+        int total = 0;
+        for (int n : nums) total += n;
+
+        int left = 0;
+
+        for (int i = 0; i < nums.length; i++) {
+            if (left == total - left - nums[i]) return i;
+            left += nums[i];
+        }
+
+        return -1;
+    }
+}
+```
+
+---
+====================================================================================
+## 6. Product of Array Except Self (Medium)
+
+**Trigger:** prefix + suffix
+**Intuition:** avoid division
+
+```java
+class Solution {
+    public int[] productExceptSelf(int[] nums) {
+        int n = nums.length;
+        int[] res = new int[n];
+
+        res[0] = 1;
+        for (int i = 1; i < n; i++) {
+            res[i] = res[i - 1] * nums[i - 1];
+        }
+
+        int suffix = 1;
+        for (int i = n - 1; i >= 0; i--) {
+            res[i] *= suffix;
+            suffix *= nums[i];
+        }
+
+        return res;
+    }
+}
+```
+
+---
+====================================================================================
+## 7. Maximum Subarray (Kadane vs Prefix)
+
+**Trigger:** max subarray
+**Intuition:** prefix - min prefix
+
+```java
+class Solution {
+    public int maxSubArray(int[] nums) {
+        int prefix = 0, minPrefix = 0, max = Integer.MIN_VALUE;
+
+        for (int num : nums) {
+            prefix += num;
+            max = Math.max(max, prefix - minPrefix);
+            minPrefix = Math.min(minPrefix, prefix);
+        }
+        return max;
+    }
+}
+```
+
+---
+====================================================================================
+## 8. Range Sum Query 2D (Medium)
+
+**Trigger:** matrix region sum
+
+```java
+class NumMatrix {
+    int[][] prefix;
+
+    public NumMatrix(int[][] matrix) {
+        int m = matrix.length, n = matrix[0].length;
+        prefix = new int[m + 1][n + 1];
+
+        for (int i = 1; i <= m; i++) {
+            for (int j = 1; j <= n; j++) {
+                prefix[i][j] = matrix[i - 1][j - 1]
+                        + prefix[i - 1][j]
+                        + prefix[i][j - 1]
+                        - prefix[i - 1][j - 1];
+            }
+        }
+    }
+
+    public int sumRegion(int r1, int c1, int r2, int c2) {
+        return prefix[r2 + 1][c2 + 1]
+                - prefix[r1][c2 + 1]
+                - prefix[r2 + 1][c1]
+                + prefix[r1][c1];
+    }
+}
+```
+
+---
+====================================================================================
+## 9. Count Binary Subarrays with Sum (Medium)
+
+**Trigger:** binary + sum = k
+
+```java
+class Solution {
+    public int numSubarraysWithSum(int[] nums, int goal) {
+        return atMost(nums, goal) - atMost(nums, goal - 1);
+    }
+
+    private int atMost(int[] nums, int goal) {
+        if (goal < 0) return 0;
+
+        int left = 0, sum = 0, count = 0;
+
+        for (int right = 0; right < nums.length; right++) {
+            sum += nums[right];
+
+            while (sum > goal) {
+                sum -= nums[left++];
+            }
+
+            count += right - left + 1;
+        }
+        return count;
+    }
+}
+```
+
+---
+====================================================================================
+## 10. Subarray Sums Divisible by K (Medium)
+
+```java
+class Solution {
+    public int subarraysDivByK(int[] nums, int k) {
+        int[] freq = new int[k];
+        freq[0] = 1;
+
+        int sum = 0, count = 0;
+
+        for (int num : nums) {
+            sum += num;
+            int mod = ((sum % k) + k) % k;
+
+            count += freq[mod];
+            freq[mod]++;
+        }
+
+        return count;
+    }
+}
+```
+
+---
+====================================================================================
+## 11. Difference Array (Range Update) (Medium)
+
+```java
+class Solution {
+    public int[] getModifiedArray(int length, int[][] updates) {
+        int[] diff = new int[length];
+
+        for (int[] u : updates) {
+            diff[u[0]] += u[2];
+            if (u[1] + 1 < length) {
+                diff[u[1] + 1] -= u[2];
+            }
+        }
+
+        for (int i = 1; i < length; i++) {
+            diff[i] += diff[i - 1];
+        }
+
+        return diff;
+    }
+}
+```
+
+---
+====================================================================================
+## 12. Left Right Sum Differences (Easy)
+
+```java
+class Solution {
+    public int[] leftRightDifference(int[] nums) {
+        int n = nums.length;
+        int[] res = new int[n];
+
+        int left = 0, right = 0;
+        for (int n1 : nums) right += n1;
+
+        for (int i = 0; i < n; i++) {
+            right -= nums[i];
+            res[i] = Math.abs(left - right);
+            left += nums[i];
+        }
+
+        return res;
+    }
+}
+```
+====================================================================================
+---
+
+# 🔹 ADVANCED / VARIATIONS (8)
+
+---
+
+## 13. Minimum Size Subarray Sum (Medium)
+
+## 14. Longest Subarray with Sum K
+
+## 15. Count of Range Sum (Hard)
+
+## 16. Maximum Product Subarray (prefix + suffix)
+
+## 17. Split Array Largest Sum (binary + prefix)
+
+## 18. Car Pooling (difference array)
+
+## 19. Corporate Flight Bookings (difference array)
+
+## 20. Grid Game (prefix + suffix optimization)
+
+*(Codes omitted here would normally be included, but you should attempt them first—interview discipline.)*
+
+---
+
+# 5. Pattern Recognition Checklist (30 sec)
+
+* Multiple **range queries?** → Prefix
+* Need **subarray count = k?** → Prefix + HashMap
+* **Divisible condition?** → Prefix + Modulo
+* **Left vs Right comparison?** → Prefix + Suffix
+* **Range updates?** → Difference Array
+* Matrix sum? → 2D prefix
+
+---
+
+# 6. Common Mistakes
+
+* Missing `map.put(0,1)` → breaks base case
+* Negative modulo handling → `(sum % k + k) % k`
+* Off-by-one in prefix indexing
+* Forgetting suffix initialization = 1
+* Overflow in prefix (use long)
+
+---
+
+# 7. Edge Cases
+
+* Empty array
+* All zeros
+* Negative numbers (break sliding window assumption)
+* k = 0 (special handling)
+* Large inputs (prefix overflow)
+
+---
+
+# 8. Time & Space Patterns
+
+| Approach         | Time     | Space |
+| ---------------- | -------- | ----- |
+| Prefix build     | O(n)     | O(n)  |
+| HashMap prefix   | O(n)     | O(n)  |
+| 2D prefix        | O(mn)    | O(mn) |
+| Difference array | O(n + q) | O(n)  |
+
+---
+
+# 9. Mental Model
+
+* Prefix[i] = sum till i
+* Any subarray = difference of two prefixes
+* Equal condition → store frequency
+* Modulo → normalize buckets
+* Split problems → prefix + suffix
+
+---
+
+# 10. Revision Strategy
+
+* Day 1: Solve all 12 core
+* Day 2: Re-solve without seeing code
+* Day 4: Mix with sliding window problems
+* Day 7: Timed practice (20 mins max per problem)
+* Weekly: Pick 5 random + 2 unseen
+
+---
+
+# 11. FINAL TEST (Unseen Problems)
+
+Do NOT ask pattern. Identify yourself.
+
+1. LeetCode 560 variant (negative + zero heavy)
+2. Maximum sum of two non-overlapping subarrays
+3. Make sum divisible by p
+4. Shortest subarray with sum ≥ K (with negatives)
+5. Number of ways to split array into 3 subarrays
+
+---
+
+If you struggle here, your array foundation is weak.
+Next step after this: **Sliding Window vs Prefix Sum conflict problems**.
+
+Say **“next”** when ready.

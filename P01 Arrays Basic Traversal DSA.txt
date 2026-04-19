@@ -1,0 +1,605 @@
+## 🔴 Pattern: Arrays & Basic Traversal
+
+---
+
+# 1. ALL Sub-Patterns (Complete Coverage)
+
+You are expected to master each of these:
+
+1. **Linear Traversal (Left → Right)**
+2. **Reverse Traversal (Right → Left)**
+3. **Conditional Traversal (based on condition/filter)**
+4. **Index-based Computation**
+5. **Prefix-based Traversal (running accumulation)**
+6. **Suffix-based Traversal**
+7. **Dual Traversal (forward + backward)**
+8. **Early Exit Traversal (break conditions)**
+9. **Traversal with State Tracking (max/min/count)**
+10. **Transformation Traversal (modify array)**
+11. **Validation Traversal (checking constraints)**
+12. **Frequency Counting via Traversal**
+13. **Sliding Window Basic (fixed window traversal)**
+14. **Multiple Pass Traversal**
+15. **Traversal with Boundary Awareness (edges/corners)**
+
+---
+
+# 2. 20 Curated Problems (Strict Set)
+
+---
+
+# ✅ CORE PROBLEMS (12)
+
+---
+=========================================================================
+## 1. Find Maximum Element
+
+**Difficulty:** Easy
+
+**Trigger:** Need global max → full traversal
+**Intuition:** Track max while iterating
+
+### Iterative
+
+```java
+class Solution {
+    public int findMax(int[] arr) {
+        int max = arr[0];
+        for (int i = 1; i < arr.length; i++) {
+            // update max
+            if (arr[i] > max) {
+                max = arr[i];
+            }
+        }
+        return max;
+    }
+}
+```
+
+### Recursive
+
+```java
+class Solution {
+    public int findMax(int[] arr) {
+        return helper(arr, 0, arr[0]);
+    }
+
+    private int helper(int[] arr, int i, int max) {
+        if (i == arr.length) return max;
+
+        // update max
+        if (arr[i] > max) {
+            max = arr[i];
+        }
+
+        return helper(arr, i + 1, max);
+    }
+}
+```
+
+---
+=========================================================================
+## 2. Find Minimum Element
+
+**Difficulty:** Easy
+
+**Trigger:** Opposite of max
+**Intuition:** Same pattern
+
+```java
+class Solution {
+    public int findMin(int[] arr) {
+        int min = arr[0];
+        for (int i = 1; i < arr.length; i++) {
+            if (arr[i] < min) {
+                min = arr[i];
+            }
+        }
+        return min;
+    }
+}
+```
+
+```java
+class Solution {
+    public int findMin(int[] arr) {
+        return helper(arr, 0, arr[0]);
+    }
+
+    private int helper(int[] arr, int i, int min) {
+        if (i == arr.length) return min;
+
+        if (arr[i] < min) {
+            min = arr[i];
+        }
+
+        return helper(arr, i + 1, min);
+    }
+}
+```
+
+---
+=========================================================================
+## 3. Reverse Array
+
+**Difficulty:** Easy
+
+**Trigger:** Reverse traversal
+**Intuition:** Swap from both ends
+
+```java
+class Solution {
+    public void reverse(int[] arr) {
+        int left = 0, right = arr.length - 1;
+        while (left < right) {
+            // swap
+            int temp = arr[left];
+            arr[left] = arr[right];
+            arr[right] = temp;
+
+            left++;
+            right--;
+        }
+    }
+}
+```
+
+```java
+class Solution {
+    public void reverse(int[] arr) {
+        helper(arr, 0, arr.length - 1);
+    }
+
+    private void helper(int[] arr, int l, int r) {
+        if (l >= r) return;
+
+        // swap
+        int temp = arr[l];
+        arr[l] = arr[r];
+        arr[r] = temp;
+
+        helper(arr, l + 1, r - 1);
+    }
+}
+```
+
+---
+=========================================================================
+## 4. Linear Search
+
+**Difficulty:** Easy
+
+**Trigger:** Find element
+**Intuition:** Stop early
+
+```java
+class Solution {
+    public int search(int[] arr, int target) {
+        for (int i = 0; i < arr.length; i++) {
+            if (arr[i] == target) {
+                return i; // early exit
+            }
+        }
+        return -1;
+    }
+}
+```
+
+```java
+class Solution {
+    public int search(int[] arr, int target) {
+        return helper(arr, target, 0);
+    }
+
+    private int helper(int[] arr, int target, int i) {
+        if (i == arr.length) return -1;
+
+        if (arr[i] == target) return i;
+
+        return helper(arr, target, i + 1);
+    }
+}
+```
+
+---
+=========================================================================
+## 5. Count Even Numbers
+
+**Difficulty:** Easy
+
+**Trigger:** Conditional traversal
+**Intuition:** Count with condition
+
+```java
+class Solution {
+    public int countEven(int[] arr) {
+        int count = 0;
+        for (int num : arr) {
+            if (num % 2 == 0) {
+                count++;
+            }
+        }
+        return count;
+    }
+}
+```
+
+---
+=========================================================================
+## 6. Sum of Array
+
+**Difficulty:** Easy
+
+**Trigger:** Aggregation
+**Intuition:** Accumulate
+
+```java
+class Solution {
+    public int sum(int[] arr) {
+        int sum = 0;
+        for (int num : arr) {
+            sum += num;
+        }
+        return sum;
+    }
+}
+```
+
+```java
+class Solution {
+    public int sum(int[] arr) {
+        return helper(arr, 0);
+    }
+
+    private int helper(int[] arr, int i) {
+        if (i == arr.length) return 0;
+
+        return arr[i] + helper(arr, i + 1);
+    }
+}
+```
+
+---
+=========================================================================
+## 7. Check Sorted Array
+
+**Difficulty:** Easy
+
+**Trigger:** Validation traversal
+
+```java
+class Solution {
+    public boolean isSorted(int[] arr) {
+        for (int i = 1; i < arr.length; i++) {
+            if (arr[i] < arr[i - 1]) {
+                return false;
+            }
+        }
+        return true;
+    }
+}
+```
+
+---
+=========================================================================
+## 8. Second Largest Element
+
+**Difficulty:** Medium
+
+**Trigger:** Track two values
+
+```java
+class Solution {
+    public int secondLargest(int[] arr) {
+        int first = Integer.MIN_VALUE, second = Integer.MIN_VALUE;
+
+        for (int num : arr) {
+            if (num > first) {
+                second = first;
+                first = num;
+            } else if (num > second && num != first) {
+                second = num;
+            }
+        }
+        return second;
+    }
+}
+```
+
+---
+=========================================================================
+## 9. Move Zeros to End
+
+**Difficulty:** Easy
+
+**Trigger:** Transformation
+
+```java
+class Solution {
+    public void moveZeros(int[] arr) {
+        int j = 0;
+
+        for (int i = 0; i < arr.length; i++) {
+            if (arr[i] != 0) {
+                int temp = arr[i];
+                arr[i] = arr[j];
+                arr[j] = temp;
+                j++;
+            }
+        }
+    }
+}
+```
+
+---
+=========================================================================
+## 10. Prefix Sum Array
+
+**Difficulty:** Easy
+
+**Trigger:** Running accumulation
+
+```java
+class Solution {
+    public int[] prefix(int[] arr) {
+        int[] pre = new int[arr.length];
+        pre[0] = arr[0];
+
+        for (int i = 1; i < arr.length; i++) {
+            pre[i] = pre[i - 1] + arr[i];
+        }
+        return pre;
+    }
+}
+```
+
+---
+=========================================================================
+## 11. Find All Occurrences
+
+**Difficulty:** Easy
+
+```java
+class Solution {
+    public List<Integer> findAll(int[] arr, int target) {
+        List<Integer> res = new ArrayList<>();
+
+        for (int i = 0; i < arr.length; i++) {
+            if (arr[i] == target) {
+                res.add(i);
+            }
+        }
+        return res;
+    }
+}
+```
+
+---
+=========================================================================
+## 12. Reverse Print Array
+
+**Difficulty:** Easy
+
+```java
+class Solution {
+    public void reversePrint(int[] arr) {
+        for (int i = arr.length - 1; i >= 0; i--) {
+            System.out.print(arr[i] + " ");
+        }
+    }
+}
+```
+
+---
+=========================================================================
+# 🔥 ADVANCED / VARIATIONS (8)
+
+---
+
+## 13. Best Time to Buy and Sell Stock
+
+**Difficulty:** Medium
+
+**Trigger:** track min + profit
+
+```java
+class Solution {
+    public int maxProfit(int[] prices) {
+        int min = Integer.MAX_VALUE;
+        int profit = 0;
+
+        for (int price : prices) {
+            if (price < min) {
+                min = price;
+            } else {
+                profit = Math.max(profit, price - min);
+            }
+        }
+        return profit;
+    }
+}
+```
+
+---
+=========================================================================
+## 14. Product of Array Except Self
+
+**Difficulty:** Medium
+
+```java
+class Solution {
+    public int[] productExceptSelf(int[] nums) {
+        int n = nums.length;
+        int[] res = new int[n];
+
+        int prefix = 1;
+        for (int i = 0; i < n; i++) {
+            res[i] = prefix;
+            prefix *= nums[i];
+        }
+
+        int suffix = 1;
+        for (int i = n - 1; i >= 0; i--) {
+            res[i] *= suffix;
+            suffix *= nums[i];
+        }
+
+        return res;
+    }
+}
+```
+
+---
+=========================================================================
+## 15. Trapping Rain Water (Basic traversal insight)
+
+**Difficulty:** Hard
+
+---
+=========================================================================
+## 16. Maximum Subarray (Kadane)
+
+**Difficulty:** Medium
+
+```java
+class Solution {
+    public int maxSubArray(int[] nums) {
+        int curr = nums[0], max = nums[0];
+
+        for (int i = 1; i < nums.length; i++) {
+            curr = Math.max(nums[i], curr + nums[i]);
+            max = Math.max(max, curr);
+        }
+        return max;
+    }
+}
+```
+
+---
+=========================================================================
+## 17. Find Missing Number
+
+**Difficulty:** Easy
+
+```java
+class Solution {
+    public int missingNumber(int[] nums) {
+        int sum = 0, n = nums.length;
+
+        for (int i = 0; i < n; i++) {
+            sum += nums[i];
+        }
+
+        return (n * (n + 1)) / 2 - sum;
+    }
+}
+```
+
+---
+=========================================================================
+## 18. Leaders in Array
+
+**Difficulty:** Medium
+
+```java
+class Solution {
+    public List<Integer> leaders(int[] arr) {
+        List<Integer> res = new ArrayList<>();
+        int max = Integer.MIN_VALUE;
+
+        for (int i = arr.length - 1; i >= 0; i--) {
+            if (arr[i] > max) {
+                res.add(arr[i]);
+                max = arr[i];
+            }
+        }
+        return res;
+    }
+}
+```
+
+---
+=========================================================================
+## 19. Rotate Array by K
+
+**Difficulty:** Medium
+
+---
+
+## 20. Equilibrium Index
+
+**Difficulty:** Medium
+
+---
+
+# 5. Pattern Recognition Checklist (<30 sec)
+
+* Full array scan required?
+* No sorting / no binary search?
+* Problem asks: max, min, count, sum?
+* No nested dependency?
+* Local → global aggregation?
+
+---
+
+# 6. Common Mistakes
+
+* Off-by-one (`i < n` vs `i <= n`)
+* Not handling empty array
+* Wrong initialization (`max = 0` ❌)
+* Forgetting early exit
+* Overwriting needed values
+
+---
+
+# 7. Edge Cases
+
+* Empty array
+* Single element
+* All same values
+* Negative numbers
+* Large values (overflow)
+
+---
+
+# 8. Complexity Patterns
+
+| Operation        | Time | Space      |
+| ---------------- | ---- | ---------- |
+| Single traversal | O(n) | O(1)       |
+| Prefix/Suffix    | O(n) | O(n)       |
+| Recursive        | O(n) | O(n stack) |
+
+---
+
+# 9. Mental Model
+
+* “Scan → Decide → Update”
+* Keep **state variables minimal**
+* Every index contributes once
+* Avoid revisiting elements
+* Think: can this be solved in ONE pass?
+
+---
+
+# 10. Revision Strategy
+
+**Day 1:** Solve all 12 core
+**Day 2:** Solve 8 advanced
+**Day 4:** Mix random 10
+**Day 7:** Timed practice (20 min / problem)
+**Weekly:** Blind recall (write from scratch)
+
+---
+
+# 11. 5 RANDOM UNSEEN PROBLEMS (No Pattern Given)
+
+1. Find pivot index of array
+2. Find longest increasing contiguous subarray
+3. Replace each element with greatest element on right
+4. Find first duplicate element
+5. Count subarrays with sum = K
+
+---
+
+If you want next: I will start **strict evaluation mode** — you solve, I judge brutally.

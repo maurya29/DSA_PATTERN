@@ -1,0 +1,484 @@
+Good. This is a **high-yield pattern**. If you master this, you unlock ~30–40% of array/string interview questions.
+
+---
+
+# 1. ALL Sub-Patterns (Complete Coverage)
+
+### A. Opposite Direction (Sorted / Monotonic Data)
+
+1. Pair Sum (Two Sum II)
+2. Triplet / k-Sum (sorted + reduce to 2 pointers)
+3. Remove duplicates (sorted array)
+4. Container problems (max/min area)
+5. Closest pair / minimize difference
+6. Palindrome check (string)
+
+---
+
+### B. Same Direction (Slow–Fast Pointer)
+
+7. Remove elements in-place
+8. Move zeros / stable partition
+9. Deduplication (general case)
+10. Sliding window base (without explicit window size)
+11. Linked list cycle detection (Floyd’s algorithm)
+12. Middle of linked list
+
+---
+
+### C. Partitioning (Rearrangement)
+
+13. Dutch National Flag (3-way partition)
+14. QuickSort partition logic
+15. Positive/Negative segregation
+16. Even/Odd segregation
+17. Pivot-based partition
+
+---
+
+# 2. 20 Curated Problems
+
+---
+
+# 🔹 CORE PROBLEMS (12)
+
+---
+
+## 1. Two Sum II – Sorted Array (Easy)
+
+**Trigger:** Sorted + find pair
+**Intuition:** Opposite pointers shrink search space
+
+### Iterative
+
+```java
+class Solution {
+    public int[] twoSum(int[] nums, int target) {
+        int l = 0, r = nums.length - 1;
+
+        while (l < r) {
+            int sum = nums[l] + nums[r];
+
+            if (sum == target) return new int[]{l + 1, r + 1};
+            else if (sum < target) l++;
+            else r--;
+        }
+        return new int[]{-1, -1};
+    }
+}
+```
+
+### Recursive
+
+```java
+class Solution {
+    public int[] twoSum(int[] nums, int target) {
+        return helper(nums, target, 0, nums.length - 1);
+    }
+
+    private int[] helper(int[] nums, int target, int l, int r) {
+        if (l >= r) return new int[]{-1, -1};
+
+        int sum = nums[l] + nums[r];
+
+        if (sum == target) return new int[]{l + 1, r + 1};
+        else if (sum < target) return helper(nums, target, l + 1, r);
+        else return helper(nums, target, l, r - 1);
+    }
+}
+```
+
+---
+
+## 2. Valid Palindrome (Easy)
+
+**Trigger:** Compare symmetric elements
+**Intuition:** Left–right match
+
+```java
+class Solution {
+    public boolean isPalindrome(String s) {
+        int l = 0, r = s.length() - 1;
+
+        while (l < r) {
+            while (l < r && !Character.isLetterOrDigit(s.charAt(l))) l++;
+            while (l < r && !Character.isLetterOrDigit(s.charAt(r))) r--;
+
+            if (Character.toLowerCase(s.charAt(l)) != Character.toLowerCase(s.charAt(r)))
+                return false;
+
+            l++; r--;
+        }
+        return true;
+    }
+}
+```
+
+---
+
+## 3. Remove Duplicates from Sorted Array (Easy)
+
+**Trigger:** Sorted + in-place unique
+**Intuition:** Slow pointer = write index
+
+```java
+class Solution {
+    public int removeDuplicates(int[] nums) {
+        int slow = 0;
+
+        for (int fast = 1; fast < nums.length; fast++) {
+            if (nums[fast] != nums[slow]) {
+                nums[++slow] = nums[fast];
+            }
+        }
+        return slow + 1;
+    }
+}
+```
+
+---
+
+## 4. Move Zeroes (Easy)
+
+**Trigger:** Stable rearrangement
+**Intuition:** Fill non-zero, then rest zeros
+
+```java
+class Solution {
+    public void moveZeroes(int[] nums) {
+        int slow = 0;
+
+        for (int fast = 0; fast < nums.length; fast++) {
+            if (nums[fast] != 0) {
+                int temp = nums[slow];
+                nums[slow] = nums[fast];
+                nums[fast] = temp;
+                slow++;
+            }
+        }
+    }
+}
+```
+
+---
+
+## 5. Container With Most Water (Medium)
+
+**Trigger:** Max area between lines
+**Intuition:** Move smaller height pointer
+
+```java
+class Solution {
+    public int maxArea(int[] height) {
+        int l = 0, r = height.length - 1;
+        int max = 0;
+
+        while (l < r) {
+            int area = Math.min(height[l], height[r]) * (r - l);
+            max = Math.max(max, area);
+
+            if (height[l] < height[r]) l++;
+            else r--;
+        }
+        return max;
+    }
+}
+```
+
+---
+
+## 6. 3Sum (Medium)
+
+**Trigger:** Triplet → reduce to 2-pointer
+**Intuition:** Fix one, solve 2-sum
+
+```java
+class Solution {
+    public List<List<Integer>> threeSum(int[] nums) {
+        Arrays.sort(nums);
+        List<List<Integer>> res = new ArrayList<>();
+
+        for (int i = 0; i < nums.length - 2; i++) {
+            if (i > 0 && nums[i] == nums[i - 1]) continue;
+
+            int l = i + 1, r = nums.length - 1;
+
+            while (l < r) {
+                int sum = nums[i] + nums[l] + nums[r];
+
+                if (sum == 0) {
+                    res.add(Arrays.asList(nums[i], nums[l], nums[r]));
+                    while (l < r && nums[l] == nums[l + 1]) l++;
+                    while (l < r && nums[r] == nums[r - 1]) r--;
+                    l++; r--;
+                } else if (sum < 0) l++;
+                else r--;
+            }
+        }
+        return res;
+    }
+}
+```
+
+---
+
+## 7. Remove Element (Easy)
+
+**Trigger:** In-place filter
+**Intuition:** Skip unwanted
+
+```java
+class Solution {
+    public int removeElement(int[] nums, int val) {
+        int slow = 0;
+
+        for (int fast = 0; fast < nums.length; fast++) {
+            if (nums[fast] != val) {
+                nums[slow++] = nums[fast];
+            }
+        }
+        return slow;
+    }
+}
+```
+
+---
+
+## 8. Middle of Linked List (Easy)
+
+**Trigger:** Half traversal
+**Intuition:** Fast moves 2x
+
+```java
+class Solution {
+    public ListNode middleNode(ListNode head) {
+        ListNode slow = head, fast = head;
+
+        while (fast != null && fast.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+        }
+        return slow;
+    }
+}
+```
+
+---
+
+## 9. Linked List Cycle (Easy)
+
+**Trigger:** Loop detection
+**Intuition:** Fast catches slow
+
+```java
+class Solution {
+    public boolean hasCycle(ListNode head) {
+        ListNode slow = head, fast = head;
+
+        while (fast != null && fast.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+
+            if (slow == fast) return true;
+        }
+        return false;
+    }
+}
+```
+
+---
+
+## 10. Sort Colors (Medium)
+
+**Trigger:** 3-way partition
+**Intuition:** Dutch National Flag
+
+```java
+class Solution {
+    public void sortColors(int[] nums) {
+        int low = 0, mid = 0, high = nums.length - 1;
+
+        while (mid <= high) {
+            if (nums[mid] == 0) {
+                int t = nums[low];
+                nums[low++] = nums[mid];
+                nums[mid++] = t;
+            } else if (nums[mid] == 1) {
+                mid++;
+            } else {
+                int t = nums[mid];
+                nums[mid] = nums[high];
+                nums[high--] = t;
+            }
+        }
+    }
+}
+```
+
+---
+
+## 11. Squares of Sorted Array (Easy)
+
+**Trigger:** Sorted but negative present
+**Intuition:** Compare absolute ends
+
+```java
+class Solution {
+    public int[] sortedSquares(int[] nums) {
+        int l = 0, r = nums.length - 1;
+        int[] res = new int[nums.length];
+        int i = nums.length - 1;
+
+        while (l <= r) {
+            if (Math.abs(nums[l]) > Math.abs(nums[r])) {
+                res[i--] = nums[l] * nums[l];
+                l++;
+            } else {
+                res[i--] = nums[r] * nums[r];
+                r--;
+            }
+        }
+        return res;
+    }
+}
+```
+
+---
+
+## 12. Partition Array by Parity (Easy)
+
+```java
+class Solution {
+    public int[] sortArrayByParity(int[] nums) {
+        int l = 0, r = nums.length - 1;
+
+        while (l < r) {
+            if (nums[l] % 2 > nums[r] % 2) {
+                int t = nums[l];
+                nums[l] = nums[r];
+                nums[r] = t;
+            }
+
+            if (nums[l] % 2 == 0) l++;
+            if (nums[r] % 2 == 1) r--;
+        }
+        return nums;
+    }
+}
+```
+
+---
+
+# 🔺 ADVANCED / VARIATIONS (8)
+
+---
+
+## 13. 3Sum Closest (Medium)
+
+## 14. 4Sum (Medium)
+
+## 15. Trapping Rain Water (Hard)
+
+## 16. Longest Substring Without Repeating (Medium - slow-fast)
+
+## 17. Minimum Window Substring (Hard)
+
+## 18. Partition Labels (Medium)
+
+## 19. Find Duplicate Number (Floyd Cycle - Medium)
+
+## 20. K-diff Pairs (Medium)
+
+(You should code these yourself — if not, you're not interview ready.)
+
+---
+
+# 5. Pattern Recognition Checklist (30 sec rule)
+
+Ask:
+
+* Sorted array? → Opposite pointers
+* Need pair/triplet? → Reduce to 2-pointer
+* In-place removal/filter? → Slow-fast
+* Cycle / loop? → Floyd
+* Rearrangement around pivot? → Partition
+* Symmetry? → Left-right
+
+If ≥2 answers YES → Two Pointer pattern
+
+---
+
+# 6. Common Mistakes
+
+* Forgetting to sort before applying 2-pointer
+* Infinite loops (wrong pointer movement)
+* Skipping duplicates incorrectly (3Sum)
+* Overwriting before reading (slow-fast)
+* Not handling boundaries (l <= r vs l < r)
+
+---
+
+# 7. Edge Cases
+
+* Empty array
+* Single element
+* All same values
+* All zeros
+* Negative + positive mix
+* Already sorted / reverse sorted
+
+---
+
+# 8. Complexity Patterns
+
+| Problem Type    | Time       | Space |
+| --------------- | ---------- | ----- |
+| Basic 2-pointer | O(n)       | O(1)  |
+| 3Sum            | O(n²)      | O(1)  |
+| k-Sum           | O(n^(k-1)) | O(1)  |
+| Sliding window  | O(n)       | O(k)  |
+
+---
+
+# 9. Mental Model (Memorize This)
+
+* Move pointer that reduces error
+* Fix one → solve rest with 2-pointer
+* Slow = write, Fast = scan
+* Always maintain invariant (sorted / partitioned)
+* Never move both pointers blindly
+
+---
+
+# 10. Revision Strategy
+
+Day 1–2: Solve all 12 core
+Day 3: Re-solve without looking
+Day 5: Add advanced problems
+Day 7: Random mix
+
+After 2 weeks:
+
+* Solve in **under 15 mins each**
+* No debugging needed
+
+---
+
+# 11. Final Test (Pattern NOT Told)
+
+Solve these:
+
+1. Subarray with given sum
+2. Minimum size subarray sum
+3. Number of subarrays with k distinct
+4. Find peak element
+5. Maximum consecutive ones
+
+---
+
+If you can **identify pattern + code in one go**, you're interview ready.
+
+---
+
+Now next step:
+👉 Pick ANY one advanced problem and write code. I’ll review strictly.

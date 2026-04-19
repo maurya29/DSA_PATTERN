@@ -1,0 +1,465 @@
+You’re training for interviews, not collecting problems. So expect zero fluff and full coverage.
+
+---
+
+# 1. ALL SUB-PATTERNS (Sliding Window)
+
+### A. Fixed Size Window
+
+* Window size = k (constant)
+* Max/Min/Sum/Avg in window
+* Count conditions inside window
+
+### B. Variable Size Window (Expand/Shrink)
+
+* Longest subarray satisfying condition
+* Shortest subarray satisfying condition
+* At most K / exactly K constraints
+
+### C. Frequency Map Based Window
+
+* Characters / integers frequency tracking
+* Anagram detection
+* Distinct elements tracking
+
+### D. Longest Substring / Subarray Variants
+
+* Without repeating
+* With K distinct
+* With replacement allowed
+
+### E. Minimum Window Problems
+
+* Smallest substring containing pattern
+* Covering all required elements
+
+### F. Binary / Numeric Constraint Windows
+
+* Sum ≤ K / ≥ K
+* Product < K
+* At most K flips / replacements
+
+### G. Two Pointer + Sliding Window Hybrid
+
+* Window + condition rollback
+* Dynamic shrink logic
+
+---
+
+# 2. 20 CURATED PROBLEMS
+
+---
+
+# 🔵 CORE PROBLEMS (12)
+
+---
+
+## 1. Maximum Sum Subarray of Size K (Easy)
+
+**Trigger:** Fixed window size K
+**Intuition:** Maintain rolling sum
+
+### Iterative
+
+```java
+class Solution {
+    public int maxSum(int[] arr, int k) {
+        int sum = 0;
+
+        // initial window
+        for (int i = 0; i < k; i++) {
+            sum += arr[i];
+        }
+
+        int max = sum;
+
+        for (int i = k; i < arr.length; i++) {
+            sum += arr[i];           // add next
+            sum -= arr[i - k];       // remove left
+            max = Math.max(max, sum);
+        }
+
+        return max;
+    }
+}
+```
+
+### Recursive (not natural, but forced)
+
+```java
+class Solution {
+    public int maxSum(int[] arr, int k) {
+        return helper(arr, k, k, 0, sumFirst(arr, k));
+    }
+
+    private int helper(int[] arr, int k, int i, int max, int currSum) {
+        if (i == arr.length) return Math.max(max, currSum);
+
+        currSum += arr[i];
+        currSum -= arr[i - k];
+
+        return helper(arr, k, i + 1, Math.max(max, currSum), currSum);
+    }
+
+    private int sumFirst(int[] arr, int k) {
+        int sum = 0;
+        for (int i = 0; i < k; i++) sum += arr[i];
+        return sum;
+    }
+}
+```
+
+---
+
+## 2. Find All Anagrams in String (Medium)
+
+**Trigger:** Fixed window + frequency match
+**Intuition:** Sliding frequency map
+
+```java
+class Solution {
+    public List<Integer> findAnagrams(String s, String p) {
+        int[] count = new int[26];
+        for (char c : p.toCharArray()) count[c - 'a']++;
+
+        List<Integer> res = new ArrayList<>();
+        int left = 0, right = 0, needed = p.length();
+
+        while (right < s.length()) {
+            if (count[s.charAt(right++) - 'a']-- > 0) needed--;
+
+            if (needed == 0) res.add(left);
+
+            if (right - left == p.length()) {
+                if (count[s.charAt(left++) - 'a']++ >= 0) needed++;
+            }
+        }
+
+        return res;
+    }
+}
+```
+
+---
+
+## 3. Longest Substring Without Repeating Characters (Medium)
+
+**Trigger:** Variable window + uniqueness
+**Intuition:** Expand, shrink on duplicate
+
+```java
+class Solution {
+    public int lengthOfLongestSubstring(String s) {
+        Set<Character> set = new HashSet<>();
+        int left = 0, max = 0;
+
+        for (int right = 0; right < s.length(); right++) {
+            while (set.contains(s.charAt(right))) {
+                set.remove(s.charAt(left++));
+            }
+            set.add(s.charAt(right));
+            max = Math.max(max, right - left + 1);
+        }
+
+        return max;
+    }
+}
+```
+
+---
+
+## 4. Minimum Size Subarray Sum (Medium)
+
+**Trigger:** Variable window, sum ≥ target
+**Intuition:** Shrink when valid
+
+```java
+class Solution {
+    public int minSubArrayLen(int target, int[] nums) {
+        int left = 0, sum = 0, min = Integer.MAX_VALUE;
+
+        for (int right = 0; right < nums.length; right++) {
+            sum += nums[right];
+
+            while (sum >= target) {
+                min = Math.min(min, right - left + 1);
+                sum -= nums[left++];
+            }
+        }
+
+        return min == Integer.MAX_VALUE ? 0 : min;
+    }
+}
+```
+
+---
+
+## 5. Longest Repeating Character Replacement (Medium)
+
+**Trigger:** Replace ≤ k chars
+**Intuition:** Track max frequency
+
+```java
+class Solution {
+    public int characterReplacement(String s, int k) {
+        int[] count = new int[26];
+        int left = 0, maxCount = 0, maxLen = 0;
+
+        for (int right = 0; right < s.length(); right++) {
+            maxCount = Math.max(maxCount, ++count[s.charAt(right) - 'A']);
+
+            while ((right - left + 1) - maxCount > k) {
+                count[s.charAt(left++) - 'A']--;
+            }
+
+            maxLen = Math.max(maxLen, right - left + 1);
+        }
+
+        return maxLen;
+    }
+}
+```
+
+---
+
+## 6. Longest Subarray with At Most K Distinct (Medium)
+
+```java
+class Solution {
+    public int longestKDistinct(int[] nums, int k) {
+        Map<Integer, Integer> map = new HashMap<>();
+        int left = 0, max = 0;
+
+        for (int right = 0; right < nums.length; right++) {
+            map.put(nums[right], map.getOrDefault(nums[right], 0) + 1);
+
+            while (map.size() > k) {
+                map.put(nums[left], map.get(nums[left]) - 1);
+                if (map.get(nums[left]) == 0) map.remove(nums[left]);
+                left++;
+            }
+
+            max = Math.max(max, right - left + 1);
+        }
+
+        return max;
+    }
+}
+```
+
+---
+
+## 7. Subarray Product Less Than K (Medium)
+
+```java
+class Solution {
+    public int numSubarrayProductLessThanK(int[] nums, int k) {
+        if (k <= 1) return 0;
+
+        int left = 0, prod = 1, count = 0;
+
+        for (int right = 0; right < nums.length; right++) {
+            prod *= nums[right];
+
+            while (prod >= k) {
+                prod /= nums[left++];
+            }
+
+            count += right - left + 1;
+        }
+
+        return count;
+    }
+}
+```
+
+---
+
+## 8. Max Consecutive Ones III (Medium)
+
+```java
+class Solution {
+    public int longestOnes(int[] nums, int k) {
+        int left = 0, zeros = 0, max = 0;
+
+        for (int right = 0; right < nums.length; right++) {
+            if (nums[right] == 0) zeros++;
+
+            while (zeros > k) {
+                if (nums[left++] == 0) zeros--;
+            }
+
+            max = Math.max(max, right - left + 1);
+        }
+
+        return max;
+    }
+}
+```
+
+---
+
+## 9. Longest Substring with K Distinct (Medium)
+
+(Same pattern as #6 but string)
+
+---
+
+## 10. Count Number of Nice Subarrays (Medium)
+
+**Trigger:** Exactly K odds → convert to at most K trick
+
+---
+
+## 11. Binary Subarrays With Sum (Medium)
+
+**Trigger:** Exactly K sum → prefix + window hybrid
+
+---
+
+## 12. Minimum Window Substring (Hard)
+
+```java
+class Solution {
+    public String minWindow(String s, String t) {
+        int[] map = new int[128];
+        for (char c : t.toCharArray()) map[c]++;
+
+        int left = 0, count = t.length(), minLen = Integer.MAX_VALUE, start = 0;
+
+        for (int right = 0; right < s.length(); right++) {
+            if (map[s.charAt(right)]-- > 0) count--;
+
+            while (count == 0) {
+                if (right - left + 1 < minLen) {
+                    minLen = right - left + 1;
+                    start = left;
+                }
+
+                if (map[s.charAt(left++)]++ == 0) count++;
+            }
+        }
+
+        return minLen == Integer.MAX_VALUE ? "" : s.substring(start, start + minLen);
+    }
+}
+```
+
+---
+
+# 🔴 ADVANCED (8)
+
+---
+
+## 13. Sliding Window Maximum (Hard – Deque)
+
+## 14. Shortest Subarray with Sum ≥ K (Hard – Deque + prefix)
+
+## 15. Longest Subarray with Sum = K (Prefix hybrid)
+
+## 16. Fruits into Baskets (Medium)
+
+## 17. Permutation in String (Medium)
+
+## 18. Longest Substring After At Most K Replacements (variation)
+
+## 19. Count Distinct in Every Window (Medium)
+
+## 20. Subarrays with K Different Integers (Hard)
+
+---
+
+# 5. PATTERN RECOGNITION CHECKLIST (<30 sec)
+
+* Contiguous subarray/substring? ✅
+* “Longest”, “smallest”, “count”? ✅
+* Constraint changes as you move? ✅
+* Window expand + shrink possible? ✅
+* Frequency / sum / distinct tracking? ✅
+
+→ Sliding window
+
+---
+
+# 6. COMMON MISTAKES
+
+* Forgetting shrink condition
+* Wrong while vs if (CRITICAL)
+* Not updating result at correct place
+* Frequency map not cleaned properly
+* Off-by-one (window size = right-left+1)
+
+---
+
+# 7. EDGE CASES
+
+* Empty array/string
+* k = 0 / k = 1
+* All same elements
+* All unique elements
+* Large values (overflow in product)
+
+---
+
+# 8. TIME & SPACE PATTERNS
+
+| Type         | Time | Space |
+| ------------ | ---- | ----- |
+| Basic window | O(n) | O(1)  |
+| Map-based    | O(n) | O(k)  |
+| Deque        | O(n) | O(n)  |
+
+---
+
+# 9. MENTAL MODEL
+
+* Expand → until invalid
+* Shrink → until valid
+* Count/store → only when valid
+* Window = dynamic range, not fixed
+* Left pointer = cleanup machine
+
+---
+
+# 10. REVISION STRATEGY
+
+Day 1: Solve all 12 core
+Day 2: Re-solve without looking
+Day 4: Mix with other patterns
+Day 7: Timed (20 min / problem)
+Day 14: Only hard + mistakes
+
+Rule: If you can’t identify pattern in 10 sec → you’re not ready
+
+---
+
+# 11. 5 RANDOM (PATTERN HIDDEN)
+
+* Longest substring with at most 2 distinct characters
+* Number of subarrays with sum divisible by K
+* Shortest subarray with sum at least K
+* Maximum number of vowels in substring of length K
+* Subarrays with exactly K distinct integers
+
+---
+
+# 🚨 FINAL INTERVIEW WARNING
+
+If you:
+
+* Use nested loops → reject
+* Miss shrink condition → reject
+* Fail to explain invariant → reject
+
+---
+
+Now I’ll test you.
+
+👉 Pick **one problem from core** and explain:
+
+* window condition
+* expand condition
+* shrink condition
+* what you track
+
+No coding. Only thinking.
