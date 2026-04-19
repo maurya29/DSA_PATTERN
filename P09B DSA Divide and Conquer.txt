@@ -1,0 +1,434 @@
+You’re now in the **hard zone**.
+If your combine step is weak → you fail these.
+
+I’ll keep it strict and implementation-heavy.
+
+---
+=========================================================================================
+# 13. Different Ways to Add Parentheses (Hard)
+
+**Trigger:** Expression split at operators
+**Intuition:** Divide at each operator → combine left × right results
+
+```java
+class DifferentWays {
+
+    Map<String, List<Integer>> memo = new HashMap<>();
+
+    List<Integer> diffWaysToCompute(String exp) {
+        if (memo.containsKey(exp)) return memo.get(exp);
+
+        List<Integer> res = new ArrayList<>();
+
+        for (int i = 0; i < exp.length(); i++) {
+            char c = exp.charAt(i);
+
+            if (c == '+' || c == '-' || c == '*') {
+
+                List<Integer> left = diffWaysToCompute(exp.substring(0, i));
+                List<Integer> right = diffWaysToCompute(exp.substring(i + 1));
+
+                for (int l : left) {
+                    for (int r : right) {
+                        if (c == '+') res.add(l + r);
+                        else if (c == '-') res.add(l - r);
+                        else res.add(l * r);
+                    }
+                }
+            }
+        }
+
+        // base case: number
+        if (res.isEmpty())
+            res.add(Integer.parseInt(exp));
+
+        memo.put(exp, res);
+        return res;
+    }
+}
+```
+
+---
+=========================================================================================
+# 14. Majority Element (Divide & Conquer)
+
+**Trigger:** Majority persists across halves
+**Intuition:** Get left/right majority → verify
+
+```java
+class MajorityElement {
+
+    int majorityElement(int[] nums) {
+        return solve(nums, 0, nums.length - 1);
+    }
+
+    int solve(int[] nums, int l, int r) {
+        if (l == r) return nums[l];
+
+        int mid = (l + r) / 2;
+
+        int left = solve(nums, l, mid);
+        int right = solve(nums, mid + 1, r);
+
+        if (left == right) return left;
+
+        int leftCount = count(nums, l, r, left);
+        int rightCount = count(nums, l, r, right);
+
+        return leftCount > rightCount ? left : right;
+    }
+
+    int count(int[] nums, int l, int r, int val) {
+        int c = 0;
+        for (int i = l; i <= r; i++)
+            if (nums[i] == val) c++;
+        return c;
+    }
+}
+```
+
+---
+=========================================================================================
+# 15. Closest Pair of Points (Hard)
+
+**Trigger:** Geometric divide
+**Intuition:** Divide → check strip
+
+```java
+class ClosestPair {
+
+    static class Point {
+        int x, y;
+        Point(int x, int y) { this.x = x; this.y = y; }
+    }
+
+    double dist(Point a, Point b) {
+        return Math.hypot(a.x - b.x, a.y - b.y);
+    }
+
+    double brute(Point[] pts, int l, int r) {
+        double min = Double.MAX_VALUE;
+        for (int i = l; i <= r; i++)
+            for (int j = i + 1; j <= r; j++)
+                min = Math.min(min, dist(pts[i], pts[j]));
+        return min;
+    }
+
+    double solve(Point[] pts, int l, int r) {
+        if (r - l <= 3) return brute(pts, l, r);
+
+        int mid = (l + r) / 2;
+        double d = Math.min(solve(pts, l, mid), solve(pts, mid + 1, r));
+
+        List<Point> strip = new ArrayList<>();
+        int midX = pts[mid].x;
+
+        for (int i = l; i <= r; i++)
+            if (Math.abs(pts[i].x - midX) < d)
+                strip.add(pts[i]);
+
+        strip.sort(Comparator.comparingInt(p -> p.y));
+
+        for (int i = 0; i < strip.size(); i++) {
+            for (int j = i + 1; j < strip.size() && j < i + 7; j++) {
+                d = Math.min(d, dist(strip.get(i), strip.get(j)));
+            }
+        }
+
+        return d;
+    }
+}
+```
+
+---
+=========================================================================================
+# 16. Skyline Problem (Hard)
+
+**Trigger:** Merge two skyline lists
+**Intuition:** Like merge sort
+
+```java
+class Skyline {
+
+    public List<int[]> getSkyline(int[][] buildings) {
+        return divide(buildings, 0, buildings.length - 1);
+    }
+
+    List<int[]> divide(int[][] b, int l, int r) {
+        if (l == r) {
+            List<int[]> res = new ArrayList<>();
+            res.add(new int[]{b[l][0], b[l][2]});
+            res.add(new int[]{b[l][1], 0});
+            return res;
+        }
+
+        int mid = (l + r) / 2;
+
+        List<int[]> left = divide(b, l, mid);
+        List<int[]> right = divide(b, mid + 1, r);
+
+        return merge(left, right);
+    }
+
+    List<int[]> merge(List<int[]> A, List<int[]> B) {
+        List<int[]> res = new ArrayList<>();
+        int i = 0, j = 0, h1 = 0, h2 = 0;
+
+        while (i < A.size() && j < B.size()) {
+            int x;
+
+            if (A.get(i)[0] < B.get(j)[0]) {
+                x = A.get(i)[0];
+                h1 = A.get(i)[1];
+                i++;
+            } else {
+                x = B.get(j)[0];
+                h2 = B.get(j)[1];
+                j++;
+            }
+
+            int maxH = Math.max(h1, h2);
+
+            if (res.isEmpty() || res.get(res.size() - 1)[1] != maxH)
+                res.add(new int[]{x, maxH});
+        }
+
+        res.addAll(A.subList(i, A.size()));
+        res.addAll(B.subList(j, B.size()));
+
+        return res;
+    }
+}
+```
+
+---
+=========================================================================================
+# 17. Quad Tree Construction (Medium)
+
+```java
+class QuadTree {
+
+    class Node {
+        boolean val, isLeaf;
+        Node topLeft, topRight, bottomLeft, bottomRight;
+
+        Node(boolean val, boolean isLeaf) {
+            this.val = val;
+            this.isLeaf = isLeaf;
+        }
+    }
+
+    Node construct(int[][] grid) {
+        return build(grid, 0, 0, grid.length);
+    }
+
+    Node build(int[][] g, int r, int c, int size) {
+        if (isLeaf(g, r, c, size))
+            return new Node(g[r][c] == 1, true);
+
+        int half = size / 2;
+
+        Node node = new Node(true, false);
+        node.topLeft = build(g, r, c, half);
+        node.topRight = build(g, r, c + half, half);
+        node.bottomLeft = build(g, r + half, c, half);
+        node.bottomRight = build(g, r + half, c + half, half);
+
+        return node;
+    }
+
+    boolean isLeaf(int[][] g, int r, int c, int size) {
+        int val = g[r][c];
+        for (int i = r; i < r + size; i++)
+            for (int j = c; j < c + size; j++)
+                if (g[i][j] != val) return false;
+        return true;
+    }
+}
+```
+
+---
+=========================================================================================
+# 18. Median of Two Sorted Arrays (Hard)
+
+**Trigger:** Partition both arrays
+**Intuition:** Binary search smaller array
+
+```java
+class MedianSortedArrays {
+
+    double findMedianSortedArrays(int[] A, int[] B) {
+        if (A.length > B.length)
+            return findMedianSortedArrays(B, A);
+
+        int m = A.length, n = B.length;
+        int l = 0, r = m;
+
+        while (l <= r) {
+            int i = (l + r) / 2;
+            int j = (m + n + 1) / 2 - i;
+
+            int maxLeftA = (i == 0) ? Integer.MIN_VALUE : A[i - 1];
+            int minRightA = (i == m) ? Integer.MAX_VALUE : A[i];
+
+            int maxLeftB = (j == 0) ? Integer.MIN_VALUE : B[j - 1];
+            int minRightB = (j == n) ? Integer.MAX_VALUE : B[j];
+
+            if (maxLeftA <= minRightB && maxLeftB <= minRightA) {
+                if ((m + n) % 2 == 0)
+                    return (Math.max(maxLeftA, maxLeftB) + Math.min(minRightA, minRightB)) / 2.0;
+                else
+                    return Math.max(maxLeftA, maxLeftB);
+            }
+            else if (maxLeftA > minRightB)
+                r = i - 1;
+            else
+                l = i + 1;
+        }
+        return 0;
+    }
+}
+```
+
+---
+=========================================================================================
+# 19. Count Smaller Numbers After Self (Hard)
+
+```java
+class CountSmaller {
+
+    int[] res;
+    int[] index;
+
+    List<Integer> countSmaller(int[] nums) {
+        int n = nums.length;
+        res = new int[n];
+        index = new int[n];
+
+        for (int i = 0; i < n; i++) index[i] = i;
+
+        mergeSort(nums, 0, n - 1);
+
+        List<Integer> ans = new ArrayList<>();
+        for (int x : res) ans.add(x);
+        return ans;
+    }
+
+    void mergeSort(int[] nums, int l, int r) {
+        if (l >= r) return;
+
+        int mid = (l + r) / 2;
+        mergeSort(nums, l, mid);
+        mergeSort(nums, mid + 1, r);
+        merge(nums, l, mid, r);
+    }
+
+    void merge(int[] nums, int l, int m, int r) {
+        int[] temp = new int[r - l + 1];
+        int i = l, j = m + 1, k = 0, rightCount = 0;
+
+        while (i <= m && j <= r) {
+            if (nums[index[j]] < nums[index[i]]) {
+                temp[k++] = index[j++];
+                rightCount++;
+            } else {
+                res[index[i]] += rightCount;
+                temp[k++] = index[i++];
+            }
+        }
+
+        while (i <= m) {
+            res[index[i]] += rightCount;
+            temp[k++] = index[i++];
+        }
+
+        while (j <= r)
+            temp[k++] = index[j++];
+
+        System.arraycopy(temp, 0, index, l, temp.length);
+    }
+}
+```
+
+---
+=========================================================================================
+# 20. Merge K Sorted Lists (Hard)
+
+```java
+class MergeKLists {
+
+    class ListNode {
+        int val;
+        ListNode next;
+        ListNode(int v) { val = v; }
+    }
+
+    ListNode mergeKLists(ListNode[] lists) {
+        if (lists.length == 0) return null;
+        return divide(lists, 0, lists.length - 1);
+    }
+
+    ListNode divide(ListNode[] lists, int l, int r) {
+        if (l == r) return lists[l];
+
+        int mid = (l + r) / 2;
+
+        ListNode left = divide(lists, l, mid);
+        ListNode right = divide(lists, mid + 1, r);
+
+        return merge(left, right);
+    }
+
+    ListNode merge(ListNode a, ListNode b) {
+        ListNode dummy = new ListNode(0), cur = dummy;
+
+        while (a != null && b != null) {
+            if (a.val < b.val) {
+                cur.next = a;
+                a = a.next;
+            } else {
+                cur.next = b;
+                b = b.next;
+            }
+            cur = cur.next;
+        }
+
+        cur.next = (a != null) ? a : b;
+        return dummy.next;
+    }
+}
+```
+=========================================================================================
+---
+
+# Your Reality Check
+
+You’re now touching:
+
+* Expression trees
+* Geometry
+* Binary partition logic
+* Merge-based counting
+
+These are **top 10% interview problems**.
+
+If you can’t clearly answer:
+
+👉 “What does my recursion return?”
+👉 “What exactly is my merge step doing?”
+
+You will fail.
+
+---
+
+# Next Step (Strict)
+
+Pick ONE:
+
+* Median of Two Sorted Arrays
+* Count Smaller Numbers After Self
+* Skyline
+
+👉 Code it from scratch without looking
+
+I will tear apart your logic if it’s weak.

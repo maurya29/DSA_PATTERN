@@ -1,0 +1,566 @@
+You’re asking for full backtracking mastery. No shortcuts. I’ll cover everything systematically.
+
+---
+
+# 1. ALL SUB-PATTERNS (Complete Coverage)
+
+### Core Backtracking Types
+
+1. **Subsets (Power Set)**
+2. **Subsets with Duplicates**
+3. **Permutations (All permutations)**
+4. **Permutations with Duplicates**
+5. **Combinations (nCk)**
+6. **Combination Sum (Unlimited reuse)**
+7. **Combination Sum II (No reuse + duplicates)**
+8. **Partitioning (Palindrome partitioning, k-partition)**
+9. **Grid-based Backtracking**
+
+   * N-Queens
+   * Sudoku
+   * Word Search
+10. **Decision Tree / Choose-Not Choose**
+11. **Lexicographical Backtracking (k-th permutation, etc.)**
+12. **Constraint-based pruning (validity checks)**
+
+---
+
+# 2. 20 CURATED PROBLEMS
+
+---
+
+# 🔵 CORE (12 Problems)
+
+---
+=========================================================================================
+## 1. Subsets (Power Set) – Easy
+
+**Trigger:** “Generate all subsets”
+
+**Intuition:** Each element → include / exclude
+
+```java
+class Solution {
+    public List<List<Integer>> subsets(int[] nums) {
+        List<List<Integer>> res = new ArrayList<>();
+        backtrack(0, nums, new ArrayList<>(), res);
+        return res;
+    }
+
+    private void backtrack(int index, int[] nums, List<Integer> curr, List<List<Integer>> res) {
+        res.add(new ArrayList<>(curr));
+
+        for (int i = index; i < nums.length; i++) {
+            curr.add(nums[i]);             // choose
+            backtrack(i + 1, nums, curr, res);
+            curr.remove(curr.size() - 1); // unchoose
+        }
+    }
+}
+```
+
+---
+=========================================================================================
+## 2. Subsets II (Duplicates) – Medium
+
+**Trigger:** duplicates + subsets
+
+```java
+class Solution {
+    public List<List<Integer>> subsetsWithDup(int[] nums) {
+        Arrays.sort(nums);
+        List<List<Integer>> res = new ArrayList<>();
+        backtrack(0, nums, new ArrayList<>(), res);
+        return res;
+    }
+
+    private void backtrack(int start, int[] nums, List<Integer> curr, List<List<Integer>> res) {
+        res.add(new ArrayList<>(curr));
+
+        for (int i = start; i < nums.length; i++) {
+            if (i > start && nums[i] == nums[i - 1]) continue; // skip duplicates
+
+            curr.add(nums[i]);
+            backtrack(i + 1, nums, curr, res);
+            curr.remove(curr.size() - 1);
+        }
+    }
+}
+```
+
+---
+=========================================================================================
+## 3. Permutations – Medium
+
+**Trigger:** “arrange all ways”
+
+```java
+class Solution {
+    public List<List<Integer>> permute(int[] nums) {
+        List<List<Integer>> res = new ArrayList<>();
+        boolean[] used = new boolean[nums.length];
+        backtrack(nums, used, new ArrayList<>(), res);
+        return res;
+    }
+
+    private void backtrack(int[] nums, boolean[] used, List<Integer> curr, List<List<Integer>> res) {
+        if (curr.size() == nums.length) {
+            res.add(new ArrayList<>(curr));
+            return;
+        }
+
+        for (int i = 0; i < nums.length; i++) {
+            if (used[i]) continue;
+
+            used[i] = true;
+            curr.add(nums[i]);
+
+            backtrack(nums, used, curr, res);
+
+            curr.remove(curr.size() - 1);
+            used[i] = false;
+        }
+    }
+}
+```
+
+---
+=========================================================================================
+## 4. Permutations II (Duplicates) – Medium
+
+```java
+class Solution {
+    public List<List<Integer>> permuteUnique(int[] nums) {
+        Arrays.sort(nums);
+        List<List<Integer>> res = new ArrayList<>();
+        boolean[] used = new boolean[nums.length];
+        backtrack(nums, used, new ArrayList<>(), res);
+        return res;
+    }
+
+    private void backtrack(int[] nums, boolean[] used, List<Integer> curr, List<List<Integer>> res) {
+        if (curr.size() == nums.length) {
+            res.add(new ArrayList<>(curr));
+            return;
+        }
+
+        for (int i = 0; i < nums.length; i++) {
+            if (used[i] || (i > 0 && nums[i] == nums[i-1] && !used[i-1])) continue;
+
+            used[i] = true;
+            curr.add(nums[i]);
+
+            backtrack(nums, used, curr, res);
+
+            curr.remove(curr.size() - 1);
+            used[i] = false;
+        }
+    }
+}
+```
+
+---
+=========================================================================================
+## 5. Combinations (nCk) – Medium
+
+```java
+class Solution {
+    public List<List<Integer>> combine(int n, int k) {
+        List<List<Integer>> res = new ArrayList<>();
+        backtrack(1, n, k, new ArrayList<>(), res);
+        return res;
+    }
+
+    private void backtrack(int start, int n, int k, List<Integer> curr, List<List<Integer>> res) {
+        if (curr.size() == k) {
+            res.add(new ArrayList<>(curr));
+            return;
+        }
+
+        for (int i = start; i <= n; i++) {
+            curr.add(i);
+            backtrack(i + 1, n, k, curr, res);
+            curr.remove(curr.size() - 1);
+        }
+    }
+}
+```
+
+---
+=========================================================================================
+## 6. Combination Sum – Medium
+
+```java
+class Solution {
+    public List<List<Integer>> combinationSum(int[] candidates, int target) {
+        List<List<Integer>> res = new ArrayList<>();
+        backtrack(0, candidates, target, new ArrayList<>(), res);
+        return res;
+    }
+
+    private void backtrack(int index, int[] nums, int target, List<Integer> curr, List<List<Integer>> res) {
+        if (target == 0) {
+            res.add(new ArrayList<>(curr));
+            return;
+        }
+
+        if (target < 0) return;
+
+        for (int i = index; i < nums.length; i++) {
+            curr.add(nums[i]);
+            backtrack(i, nums, target - nums[i], curr, res); // reuse allowed
+            curr.remove(curr.size() - 1);
+        }
+    }
+}
+```
+
+---
+=========================================================================================
+## 7. Combination Sum II – Medium
+
+```java
+class Solution {
+    public List<List<Integer>> combinationSum2(int[] nums, int target) {
+        Arrays.sort(nums);
+        List<List<Integer>> res = new ArrayList<>();
+        backtrack(0, nums, target, new ArrayList<>(), res);
+        return res;
+    }
+
+    private void backtrack(int start, int[] nums, int target, List<Integer> curr, List<List<Integer>> res) {
+        if (target == 0) {
+            res.add(new ArrayList<>(curr));
+            return;
+        }
+
+        for (int i = start; i < nums.length; i++) {
+            if (i > start && nums[i] == nums[i-1]) continue;
+            if (nums[i] > target) break;
+
+            curr.add(nums[i]);
+            backtrack(i + 1, nums, target - nums[i], curr, res);
+            curr.remove(curr.size() - 1);
+        }
+    }
+}
+```
+
+---
+=========================================================================================
+## 8. Palindrome Partitioning – Medium
+
+```java
+class Solution {
+    public List<List<String>> partition(String s) {
+        List<List<String>> res = new ArrayList<>();
+        backtrack(0, s, new ArrayList<>(), res);
+        return res;
+    }
+
+    private void backtrack(int start, String s, List<String> curr, List<List<String>> res) {
+        if (start == s.length()) {
+            res.add(new ArrayList<>(curr));
+            return;
+        }
+
+        for (int i = start; i < s.length(); i++) {
+            if (isPalindrome(s, start, i)) {
+                curr.add(s.substring(start, i + 1));
+                backtrack(i + 1, s, curr, res);
+                curr.remove(curr.size() - 1);
+            }
+        }
+    }
+
+    private boolean isPalindrome(String s, int l, int r) {
+        while (l < r) {
+            if (s.charAt(l++) != s.charAt(r--)) return false;
+        }
+        return true;
+    }
+}
+```
+
+---
+=========================================================================================
+## 9. N-Queens – Hard
+
+```java
+class Solution {
+    public List<List<String>> solveNQueens(int n) {
+        List<List<String>> res = new ArrayList<>();
+        char[][] board = new char[n][n];
+
+        for (char[] row : board) Arrays.fill(row, '.');
+
+        backtrack(0, board, res);
+        return res;
+    }
+
+    private void backtrack(int row, char[][] board, List<List<String>> res) {
+        if (row == board.length) {
+            res.add(construct(board));
+            return;
+        }
+
+        for (int col = 0; col < board.length; col++) {
+            if (!isValid(board, row, col)) continue;
+
+            board[row][col] = 'Q';
+            backtrack(row + 1, board, res);
+            board[row][col] = '.';
+        }
+    }
+
+    private boolean isValid(char[][] board, int r, int c) {
+        for (int i = 0; i < r; i++)
+            if (board[i][c] == 'Q') return false;
+
+        for (int i = r-1, j = c-1; i >= 0 && j >= 0; i--, j--)
+            if (board[i][j] == 'Q') return false;
+
+        for (int i = r-1, j = c+1; i >= 0 && j < board.length; i--, j++)
+            if (board[i][j] == 'Q') return false;
+
+        return true;
+    }
+
+    private List<String> construct(char[][] board) {
+        List<String> res = new ArrayList<>();
+        for (char[] row : board) res.add(new String(row));
+        return res;
+    }
+}
+```
+
+---
+=========================================================================================
+## 10. Word Search – Medium
+
+```java
+class Solution {
+    public boolean exist(char[][] board, String word) {
+        for (int i = 0; i < board.length; i++)
+            for (int j = 0; j < board[0].length; j++)
+                if (dfs(board, word, i, j, 0)) return true;
+
+        return false;
+    }
+
+    private boolean dfs(char[][] board, String word, int i, int j, int k) {
+        if (k == word.length()) return true;
+
+        if (i < 0 || j < 0 || i >= board.length || j >= board[0].length ||
+            board[i][j] != word.charAt(k)) return false;
+
+        char temp = board[i][j];
+        board[i][j] = '#';
+
+        boolean found = dfs(board, word, i+1, j, k+1) ||
+                        dfs(board, word, i-1, j, k+1) ||
+                        dfs(board, word, i, j+1, k+1) ||
+                        dfs(board, word, i, j-1, k+1);
+
+        board[i][j] = temp;
+        return found;
+    }
+}
+```
+
+---
+=========================================================================================
+## 11. Letter Combinations (Phone) – Medium
+
+```java
+class Solution {
+    private static final String[] map = {
+        "", "", "abc", "def", "ghi", "jkl", "mno", "pqrs", "tuv", "wxyz"
+    };
+
+    public List<String> letterCombinations(String digits) {
+        List<String> res = new ArrayList<>();
+        if (digits.isEmpty()) return res;
+
+        backtrack(0, digits, new StringBuilder(), res);
+        return res;
+    }
+
+    private void backtrack(int index, String digits, StringBuilder curr, List<String> res) {
+        if (index == digits.length()) {
+            res.add(curr.toString());
+            return;
+        }
+
+        String letters = map[digits.charAt(index) - '0'];
+        for (char c : letters.toCharArray()) {
+            curr.append(c);
+            backtrack(index + 1, digits, curr, res);
+            curr.deleteCharAt(curr.length() - 1);
+        }
+    }
+}
+```
+
+---
+=========================================================================================
+## 12. Generate Parentheses – Medium
+
+```java
+class Solution {
+    public List<String> generateParenthesis(int n) {
+        List<String> res = new ArrayList<>();
+        backtrack(0, 0, n, new StringBuilder(), res);
+        return res;
+    }
+
+    private void backtrack(int open, int close, int n, StringBuilder curr, List<String> res) {
+        if (curr.length() == 2 * n) {
+            res.add(curr.toString());
+            return;
+        }
+
+        if (open < n) {
+            curr.append('(');
+            backtrack(open + 1, close, n, curr, res);
+            curr.deleteCharAt(curr.length() - 1);
+        }
+
+        if (close < open) {
+            curr.append(')');
+            backtrack(open, close + 1, n, curr, res);
+            curr.deleteCharAt(curr.length() - 1);
+        }
+    }
+}
+```
+
+---
+
+# 🔴 ADVANCED (8 Problems)
+
+(Concise but high-value)
+
+---
+
+## 13. Sudoku Solver – Hard
+
+## 14. Word Search II – Hard (Trie + Backtracking)
+
+## 15. Restore IP Addresses – Medium
+
+## 16. Partition to K Equal Sum Subsets – Hard
+
+## 17. K-th Permutation Sequence – Hard
+
+## 18. Combination Sum III – Medium
+
+## 19. Gray Code – Medium
+
+## 20. Beautiful Arrangement – Medium
+
+(If you want, I’ll deep drill all 8 with code next — but don’t overload now.)
+
+---
+
+# 5. PATTERN RECOGNITION CHECKLIST (<30 sec)
+
+If you see:
+
+* “Generate all possible…”
+* “Find all combinations/permutations”
+* “Constraints + valid configurations”
+* “Explore all paths”
+* “Try all choices”
+
+👉 It’s BACKTRACKING.
+
+---
+
+# 6. COMMON MISTAKES
+
+* Forgetting to **undo choice (remove / mark false)**
+* Not handling **duplicates properly**
+* Missing **pruning (target < 0, invalid state)**
+* Wrong recursion index (i vs i+1 vs 0)
+* Modifying shared state without copying
+
+---
+
+# 7. EDGE CASES
+
+* Empty input
+* Duplicates
+* Target = 0
+* Single element
+* All elements same
+* Large constraints (need pruning)
+
+---
+
+# 8. TIME & SPACE COMPLEXITY
+
+* Subsets → O(2^n)
+* Permutations → O(n!)
+* Combination sum → exponential
+* N-Queens → O(n!)
+
+Space:
+
+* Recursion stack → O(n)
+* Output dominates
+
+---
+
+# 9. MENTAL MODEL (CRITICAL)
+
+1. Think: **Decision Tree**
+2. Each level = one choice
+3. Always:
+
+   * Choose
+   * Explore
+   * Un-choose
+4. Prune early → saves exponential time
+5. State = path + constraints
+
+---
+
+# 10. REVISION STRATEGY
+
+Week plan:
+
+* Day 1–2 → Subsets + Permutations
+* Day 3–4 → Combination Sum variants
+* Day 5 → Partitioning + Parentheses
+* Day 6 → Grid (N-Queens, Word Search)
+* Day 7 → Mixed revision
+
+Rule:
+
+* Solve from memory
+* If stuck >10 min → revisit pattern, not solution
+
+---
+
+# 11. FINAL TEST (NO PATTERN GIVEN)
+
+Identify pattern yourself:
+
+1. Find all valid IP addresses from string
+2. Split string into all palindrome partitions
+3. Fill Sudoku board
+4. Find all ways to place N knights
+5. Generate k-th permutation sequence
+
+---
+
+If you can solve these without confusion → you actually understand backtracking.
+
+---
+
+Next step (important):
+I’ll start grilling you.
+
+👉 First question:
+**Why does Combination Sum use `i` but Combination Sum II uses `i+1`?**

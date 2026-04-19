@@ -1,0 +1,681 @@
+Good. This is a **high-impact pattern**. If you master this, you unlock DP, trees, graphs, and backtracking.
+
+---
+
+# 1. ALL Sub-patterns (Complete Coverage)
+
+### A. Basic Recursion
+
+* Linear recursion (single call)
+* Tail recursion
+* Head recursion
+* Recursion with parameters vs return values
+* Recursion on arrays
+* Recursion on strings
+
+### B. Divide & Conquer
+
+* Binary splitting (merge sort style)
+* Partition-based (quick sort style)
+* Tree recursion (multiple recursive calls)
+* Reduce problem size (n → n/2, n → n-1)
+
+### C. Backtracking (Core)
+
+* Decision tree (include/exclude)
+* Permutations
+* Combinations
+* Subsets (power set)
+* Constraint-based recursion
+* Pruning (early stopping)
+
+### D. State Handling in Recursion
+
+* Global vs local state
+* Passing state vs modifying shared state
+* Undo step (backtracking revert)
+
+### E. Recursion Optimization Concepts
+
+* Memoization (intro level)
+* Recursion depth control
+* Stack overflow awareness
+
+---
+
+# 2. 20 Curated Problems
+
+---
+
+# 🔹 CORE (12 Problems)
+
+---
+=====================================================================
+## 1. Factorial (Easy)
+
+**Trigger:** f(n) = n * f(n-1)
+
+**Intuition:** Reduce to smaller n
+
+```java
+class Factorial {
+
+    // Recursive
+    int factorialRec(int n) {
+        if (n <= 1) return 1;
+        return n * factorialRec(n - 1);
+    }
+
+    // Iterative
+    int factorialItr(int n) {
+        int res = 1;
+        for (int i = 2; i <= n; i++) res *= i;
+        return res;
+    }
+}
+```
+
+---
+=====================================================================
+## 2. Fibonacci (Easy)
+
+**Trigger:** f(n) = f(n-1) + f(n-2)
+
+**Intuition:** Overlapping recursion tree
+
+```java
+class Fibonacci {
+
+    int fibRec(int n) {
+        if (n <= 1) return n;
+        return fibRec(n - 1) + fibRec(n - 2);
+    }
+
+    int fibItr(int n) {
+        if (n <= 1) return n;
+        int a = 0, b = 1;
+        for (int i = 2; i <= n; i++) {
+            int c = a + b;
+            a = b;
+            b = c;
+        }
+        return b;
+    }
+}
+```
+
+---
+=====================================================================
+## 3. Print 1 to N (Easy)
+
+**Trigger:** build before/after recursive call
+
+```java
+class PrintNumbers {
+
+    void printRec(int n) {
+        if (n == 0) return;
+        printRec(n - 1);
+        System.out.print(n + " ");
+    }
+
+    void printItr(int n) {
+        for (int i = 1; i <= n; i++) System.out.print(i + " ");
+    }
+}
+```
+
+---
+=====================================================================
+## 4. Reverse Array (Easy)
+
+**Trigger:** two-pointer recursion
+
+```java
+class ReverseArray {
+
+    void reverseRec(int[] arr, int l, int r) {
+        if (l >= r) return;
+        int temp = arr[l];
+        arr[l] = arr[r];
+        arr[r] = temp;
+        reverseRec(arr, l + 1, r - 1);
+    }
+
+    void reverseItr(int[] arr) {
+        int l = 0, r = arr.length - 1;
+        while (l < r) {
+            int t = arr[l];
+            arr[l++] = arr[r];
+            arr[r--] = t;
+        }
+    }
+}
+```
+
+---
+=====================================================================
+## 5. Sum of Array (Easy)
+
+```java
+class SumArray {
+
+    int sumRec(int[] arr, int i) {
+        if (i == arr.length) return 0;
+        return arr[i] + sumRec(arr, i + 1);
+    }
+
+    int sumItr(int[] arr) {
+        int sum = 0;
+        for (int x : arr) sum += x;
+        return sum;
+    }
+}
+```
+
+---
+=====================================================================
+## 6. Power (x^n) (Medium)
+
+```java
+class Power {
+
+    int powRec(int x, int n) {
+        if (n == 0) return 1;
+        return x * powRec(x, n - 1);
+    }
+
+    int powItr(int x, int n) {
+        int res = 1;
+        while (n-- > 0) res *= x;
+        return res;
+    }
+}
+```
+
+---
+=====================================================================
+## 7. Binary Search via Recursion (Medium)
+
+```java
+class BinarySearch {
+
+    int searchRec(int[] arr, int l, int r, int target) {
+        if (l > r) return -1;
+        int mid = l + (r - l) / 2;
+        if (arr[mid] == target) return mid;
+        if (arr[mid] > target)
+            return searchRec(arr, l, mid - 1, target);
+        else
+            return searchRec(arr, mid + 1, r, target);
+    }
+
+    int searchItr(int[] arr, int target) {
+        int l = 0, r = arr.length - 1;
+        while (l <= r) {
+            int mid = l + (r - l) / 2;
+            if (arr[mid] == target) return mid;
+            else if (arr[mid] > target) r = mid - 1;
+            else l = mid + 1;
+        }
+        return -1;
+    }
+}
+```
+
+---
+=====================================================================
+## 8. Merge Sort (Medium)
+
+```java
+class MergeSort {
+
+    void sort(int[] arr, int l, int r) {
+        if (l >= r) return;
+
+        int mid = (l + r) / 2;
+        sort(arr, l, mid);
+        sort(arr, mid + 1, r);
+
+        merge(arr, l, mid, r);
+    }
+
+    void merge(int[] arr, int l, int m, int r) {
+        int[] temp = new int[r - l + 1];
+        int i = l, j = m + 1, k = 0;
+
+        while (i <= m && j <= r)
+            temp[k++] = arr[i] <= arr[j] ? arr[i++] : arr[j++];
+
+        while (i <= m) temp[k++] = arr[i++];
+        while (j <= r) temp[k++] = arr[j++];
+
+        System.arraycopy(temp, 0, arr, l, temp.length);
+    }
+}
+```
+
+---
+=====================================================================
+## 9. Quick Sort (Medium)
+
+```java
+class QuickSort {
+
+    void sort(int[] arr, int l, int r) {
+        if (l >= r) return;
+
+        int p = partition(arr, l, r);
+        sort(arr, l, p - 1);
+        sort(arr, p + 1, r);
+    }
+
+    int partition(int[] arr, int l, int r) {
+        int pivot = arr[r], i = l;
+        for (int j = l; j < r; j++) {
+            if (arr[j] < pivot) {
+                int t = arr[i];
+                arr[i++] = arr[j];
+                arr[j] = t;
+            }
+        }
+        int t = arr[i];
+        arr[i] = arr[r];
+        arr[r] = t;
+        return i;
+    }
+}
+```
+
+---
+=====================================================================
+## 10. Subsets (Medium)
+
+```java
+class Subsets {
+
+    void dfs(int[] nums, int idx, List<Integer> curr, List<List<Integer>> res) {
+        res.add(new ArrayList<>(curr));
+
+        for (int i = idx; i < nums.length; i++) {
+            curr.add(nums[i]);
+            dfs(nums, i + 1, curr, res);
+            curr.remove(curr.size() - 1);
+        }
+    }
+}
+```
+
+---
+=====================================================================
+## 11. Permutations (Medium)
+
+```java
+class Permutations {
+
+    void dfs(int[] nums, boolean[] used, List<Integer> curr, List<List<Integer>> res) {
+        if (curr.size() == nums.length) {
+            res.add(new ArrayList<>(curr));
+            return;
+        }
+
+        for (int i = 0; i < nums.length; i++) {
+            if (used[i]) continue;
+
+            used[i] = true;
+            curr.add(nums[i]);
+
+            dfs(nums, used, curr, res);
+
+            curr.remove(curr.size() - 1);
+            used[i] = false;
+        }
+    }
+}
+```
+
+---
+=====================================================================
+## 12. Combination Sum (Medium)
+
+```java
+class CombinationSum {
+
+    void dfs(int[] arr, int target, int idx, List<Integer> curr, List<List<Integer>> res) {
+        if (target == 0) {
+            res.add(new ArrayList<>(curr));
+            return;
+        }
+
+        for (int i = idx; i < arr.length; i++) {
+            if (arr[i] > target) continue;
+
+            curr.add(arr[i]);
+            dfs(arr, target - arr[i], i, curr, res);
+            curr.remove(curr.size() - 1);
+        }
+    }
+}
+```
+
+---
+
+# 🔴 ADVANCED (8 Problems)
+
+---
+=====================================================================
+## 13. N-Queens (Hard)
+
+```java
+class NQueens {
+
+    boolean isSafe(char[][] board, int r, int c) {
+        for (int i = 0; i < r; i++)
+            if (board[i][c] == 'Q') return false;
+
+        for (int i = r - 1, j = c - 1; i >= 0 && j >= 0; i--, j--)
+            if (board[i][j] == 'Q') return false;
+
+        for (int i = r - 1, j = c + 1; i >= 0 && j < board.length; i--, j++)
+            if (board[i][j] == 'Q') return false;
+
+        return true;
+    }
+
+    void dfs(int row, char[][] board, List<List<String>> res) {
+        if (row == board.length) {
+            List<String> temp = new ArrayList<>();
+            for (char[] r : board) temp.add(new String(r));
+            res.add(temp);
+            return;
+        }
+
+        for (int col = 0; col < board.length; col++) {
+            if (!isSafe(board, row, col)) continue;
+
+            board[row][col] = 'Q';
+            dfs(row + 1, board, res);
+            board[row][col] = '.';
+        }
+    }
+}
+```
+
+---
+=====================================================================
+## 14. Word Search (Medium)
+
+```java
+class WordSearch {
+
+    boolean dfs(char[][] board, int i, int j, String word, int idx) {
+        if (idx == word.length()) return true;
+        if (i < 0 || j < 0 || i >= board.length || j >= board[0].length ||
+            board[i][j] != word.charAt(idx)) return false;
+
+        char temp = board[i][j];
+        board[i][j] = '#';
+
+        boolean found = dfs(board, i + 1, j, word, idx + 1) ||
+                        dfs(board, i - 1, j, word, idx + 1) ||
+                        dfs(board, i, j + 1, word, idx + 1) ||
+                        dfs(board, i, j - 1, word, idx + 1);
+
+        board[i][j] = temp;
+        return found;
+    }
+}
+```
+
+---
+=====================================================================
+## 15. Generate Parentheses (Medium)
+
+```java
+class GenerateParentheses {
+
+    void dfs(int open, int close, String curr, List<String> res) {
+        if (open == 0 && close == 0) {
+            res.add(curr);
+            return;
+        }
+
+        if (open > 0)
+            dfs(open - 1, close, curr + "(", res);
+
+        if (close > open)
+            dfs(open, close - 1, curr + ")", res);
+    }
+}
+```
+
+---
+=====================================================================
+## 16. Palindrome Partitioning (Medium)
+
+```java
+class PalindromePartition {
+
+    boolean isPal(String s, int l, int r) {
+        while (l < r)
+            if (s.charAt(l++) != s.charAt(r--)) return false;
+        return true;
+    }
+
+    void dfs(String s, int idx, List<String> curr, List<List<String>> res) {
+        if (idx == s.length()) {
+            res.add(new ArrayList<>(curr));
+            return;
+        }
+
+        for (int i = idx; i < s.length(); i++) {
+            if (isPal(s, idx, i)) {
+                curr.add(s.substring(idx, i + 1));
+                dfs(s, i + 1, curr, res);
+                curr.remove(curr.size() - 1);
+            }
+        }
+    }
+}
+```
+
+---
+=====================================================================
+## 17. Sudoku Solver (Hard)
+
+```java
+class SudokuSolver {
+
+    boolean solve(char[][] board) {
+        for (int i = 0; i < 9; i++)
+            for (int j = 0; j < 9; j++)
+                if (board[i][j] == '.') {
+                    for (char c = '1'; c <= '9'; c++) {
+                        if (isValid(board, i, j, c)) {
+                            board[i][j] = c;
+                            if (solve(board)) return true;
+                            board[i][j] = '.';
+                        }
+                    }
+                    return false;
+                }
+        return true;
+    }
+
+    boolean isValid(char[][] b, int r, int c, char val) {
+        for (int i = 0; i < 9; i++)
+            if (b[r][i] == val || b[i][c] == val ||
+                b[3*(r/3)+i/3][3*(c/3)+i%3] == val)
+                return false;
+        return true;
+    }
+}
+```
+
+---
+=====================================================================
+## 18. Letter Combinations of Phone (Medium)
+
+```java
+class PhoneCombinations {
+
+    String[] map = {"","","abc","def","ghi","jkl","mno","pqrs","tuv","wxyz"};
+
+    void dfs(String digits, int idx, String curr, List<String> res) {
+        if (idx == digits.length()) {
+            res.add(curr);
+            return;
+        }
+
+        for (char c : map[digits.charAt(idx)-'0'].toCharArray())
+            dfs(digits, idx+1, curr+c, res);
+    }
+}
+```
+
+---
+=====================================================================
+## 19. Kth Symbol Grammar (Medium)
+
+```java
+class KthGrammar {
+
+    int kth(int n, int k) {
+        if (n == 1) return 0;
+
+        int mid = (1 << (n-1)) / 2;
+
+        if (k <= mid)
+            return kth(n-1, k);
+        else
+            return 1 - kth(n-1, k-mid);
+    }
+}
+```
+
+---
+=====================================================================
+## 20. Pow(x, n) Fast (Medium)
+
+```java
+class FastPower {
+
+    double pow(double x, int n) {
+        if (n == 0) return 1;
+
+        double half = pow(x, n / 2);
+
+        if (n % 2 == 0)
+            return half * half;
+        else
+            return half * half * x;
+    }
+
+    double powItr(double x, int n) {
+        double res = 1;
+        long N = n;
+        if (N < 0) { x = 1/x; N = -N; }
+
+        while (N > 0) {
+            if ((N & 1) == 1) res *= x;
+            x *= x;
+            N >>= 1;
+        }
+        return res;
+    }
+}
+```
+
+---
+
+# 5. Pattern Recognition Checklist (30 sec)
+
+* Can problem be broken into **smaller identical subproblems**?
+* Do you see **tree-like decisions**?
+* Does solution require exploring **all combinations/permutations**?
+* Is there **"choose → explore → undo"** pattern?
+* Does brute force naturally form recursion tree?
+
+If YES → recursion/backtracking.
+
+---
+
+# 6. Common Mistakes / Traps
+
+* Missing base case → infinite recursion
+* Wrong state revert (backtracking bug)
+* Passing reference instead of copy
+* Stack overflow (deep recursion)
+* Not pruning → TLE
+* Duplicate results (no visited/used control)
+
+---
+
+# 7. Edge Cases
+
+* Empty input
+* Single element
+* Large recursion depth (n=10^5)
+* Duplicate values
+* Constraints violations (invalid path)
+* Negative values (power problems)
+
+---
+
+# 8. Complexity Patterns
+
+| Type             | Time        | Space      |
+| ---------------- | ----------- | ---------- |
+| Linear recursion | O(n)        | O(n) stack |
+| Divide & Conquer | O(n log n)  | O(log n)   |
+| Backtracking     | O(2^n / n!) | O(n)       |
+| Tree recursion   | Exponential | O(height)  |
+
+---
+
+# 9. Mental Model (Critical)
+
+* Always think: **state + choice + recursion + undo**
+* Recursion = **implicit stack**
+* Every call = **node in recursion tree**
+* Backtracking = **DFS on decision tree**
+* Optimize by **cutting branches early (pruning)**
+
+---
+
+# 10. Revision Strategy
+
+Week 1:
+
+* Solve all 12 core problems
+
+Week 2:
+
+* Solve 8 advanced
+
+Week 3:
+
+* Redo WITHOUT seeing code
+
+Week 4:
+
+* Random mix (pattern recognition)
+
+Rule:
+
+* If you cannot derive recursion tree → you don’t know it
+
+---
+
+# 11. 5 Unseen Problems (No Pattern Given)
+
+1. Letter Case Permutation
+2. Restore IP Addresses
+3. Unique Paths III
+4. Different Ways to Add Parentheses
+5. Split Array into Fibonacci Sequence
+
+---
+
+If you want next level:
+👉 I will now take viva — I ask, you answer, I break your thinking.

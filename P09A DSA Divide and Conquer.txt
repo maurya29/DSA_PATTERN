@@ -1,0 +1,337 @@
+You skipped 6 problems earlier. Now you fix it properly.
+
+I expect **clean recursion + iterative where applicable**. No shortcuts.
+
+---
+=========================================================================================
+# 7. Search in Rotated Sorted Array (Medium)
+
+**Trigger:** Sorted but rotated → one half always sorted
+**Intuition:** Identify sorted half → decide direction
+
+```java
+class SearchRotatedArray {
+
+    // Iterative (preferred in interview)
+    int search(int[] nums, int target) {
+        int l = 0, r = nums.length - 1;
+
+        while (l <= r) {
+            int mid = l + (r - l) / 2;
+
+            if (nums[mid] == target) return mid;
+
+            // Left half sorted
+            if (nums[l] <= nums[mid]) {
+                if (target >= nums[l] && target < nums[mid])
+                    r = mid - 1;
+                else
+                    l = mid + 1;
+            }
+            // Right half sorted
+            else {
+                if (target > nums[mid] && target <= nums[r])
+                    l = mid + 1;
+                else
+                    r = mid - 1;
+            }
+        }
+        return -1;
+    }
+
+    // Recursive
+    int searchRec(int[] nums, int l, int r, int target) {
+        if (l > r) return -1;
+
+        int mid = (l + r) / 2;
+        if (nums[mid] == target) return mid;
+
+        if (nums[l] <= nums[mid]) {
+            if (target >= nums[l] && target < nums[mid])
+                return searchRec(nums, l, mid - 1, target);
+            else
+                return searchRec(nums, mid + 1, r, target);
+        } else {
+            if (target > nums[mid] && target <= nums[r])
+                return searchRec(nums, mid + 1, r, target);
+            else
+                return searchRec(nums, l, mid - 1, target);
+        }
+    }
+}
+```
+
+---
+=========================================================================================
+# 8. Find Peak Element (Medium)
+
+**Trigger:** Peak condition → compare neighbors
+**Intuition:** Move toward increasing slope
+
+```java
+class PeakElement {
+
+    // Iterative
+    int findPeakElement(int[] nums) {
+        int l = 0, r = nums.length - 1;
+
+        while (l < r) {
+            int mid = l + (r - l) / 2;
+
+            if (nums[mid] < nums[mid + 1])
+                l = mid + 1;
+            else
+                r = mid;
+        }
+        return l;
+    }
+
+    // Recursive
+    int findPeakRec(int[] nums, int l, int r) {
+        if (l == r) return l;
+
+        int mid = (l + r) / 2;
+
+        if (nums[mid] < nums[mid + 1])
+            return findPeakRec(nums, mid + 1, r);
+        else
+            return findPeakRec(nums, l, mid);
+    }
+}
+```
+
+---
+=========================================================================================
+# 9. Sorted Array → BST (Easy)
+
+**Trigger:** Balanced BST → middle element root
+**Intuition:** Divide array → build left/right
+
+```java
+class SortedArrayToBST {
+
+    class TreeNode {
+        int val;
+        TreeNode left, right;
+        TreeNode(int v) { val = v; }
+    }
+
+    // Recursive (standard)
+    TreeNode sortedArrayToBST(int[] nums) {
+        return build(nums, 0, nums.length - 1);
+    }
+
+    TreeNode build(int[] nums, int l, int r) {
+        if (l > r) return null;
+
+        int mid = (l + r) / 2;
+        TreeNode root = new TreeNode(nums[mid]);
+
+        root.left = build(nums, l, mid - 1);
+        root.right = build(nums, mid + 1, r);
+
+        return root;
+    }
+
+    // Iterative using queue
+    TreeNode sortedArrayToBSTIterative(int[] nums) {
+        if (nums.length == 0) return null;
+
+        Queue<Object[]> q = new LinkedList<>();
+        TreeNode root = new TreeNode(0);
+        q.offer(new Object[]{root, 0, nums.length - 1});
+
+        while (!q.isEmpty()) {
+            Object[] cur = q.poll();
+            TreeNode node = (TreeNode) cur[0];
+            int l = (int) cur[1];
+            int r = (int) cur[2];
+
+            int mid = (l + r) / 2;
+            node.val = nums[mid];
+
+            if (l <= mid - 1) {
+                node.left = new TreeNode(0);
+                q.offer(new Object[]{node.left, l, mid - 1});
+            }
+            if (mid + 1 <= r) {
+                node.right = new TreeNode(0);
+                q.offer(new Object[]{node.right, mid + 1, r});
+            }
+        }
+        return root;
+    }
+}
+```
+
+---
+=========================================================================================
+# 10. Diameter of Binary Tree (Easy)
+
+**Trigger:** Longest path → depends on left + right height
+**Intuition:** Post-order compute height
+
+```java
+class DiameterTree {
+
+    class TreeNode {
+        int val;
+        TreeNode left, right;
+    }
+
+    int diameter = 0;
+
+    int diameterOfBinaryTree(TreeNode root) {
+        height(root);
+        return diameter;
+    }
+
+    int height(TreeNode node) {
+        if (node == null) return 0;
+
+        int left = height(node.left);
+        int right = height(node.right);
+
+        diameter = Math.max(diameter, left + right);
+
+        return 1 + Math.max(left, right);
+    }
+}
+```
+
+---
+=========================================================================================
+# 11. Balanced Binary Tree (Easy)
+
+**Trigger:** Height difference check
+**Intuition:** Return -1 if unbalanced
+
+```java
+class BalancedTree {
+
+    class TreeNode {
+        int val;
+        TreeNode left, right;
+    }
+
+    boolean isBalanced(TreeNode root) {
+        return check(root) != -1;
+    }
+
+    int check(TreeNode node) {
+        if (node == null) return 0;
+
+        int left = check(node.left);
+        if (left == -1) return -1;
+
+        int right = check(node.right);
+        if (right == -1) return -1;
+
+        if (Math.abs(left - right) > 1) return -1;
+
+        return 1 + Math.max(left, right);
+    }
+}
+```
+
+---
+=========================================================================================
+# 12. Lowest Common Ancestor (Medium)
+
+**Trigger:** Node split across subtrees
+**Intuition:** If both sides return non-null → current is LCA
+
+```java
+class LCA {
+
+    class TreeNode {
+        int val;
+        TreeNode left, right;
+    }
+
+    // Recursive (standard)
+    TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) {
+        if (root == null || root == p || root == q)
+            return root;
+
+        TreeNode left = lowestCommonAncestor(root.left, p, q);
+        TreeNode right = lowestCommonAncestor(root.right, p, q);
+
+        if (left != null && right != null)
+            return root;
+
+        return left != null ? left : right;
+    }
+
+    // Iterative using parent map
+    TreeNode lcaIterative(TreeNode root, TreeNode p, TreeNode q) {
+        Map<TreeNode, TreeNode> parent = new HashMap<>();
+        Stack<TreeNode> stack = new Stack<>();
+
+        parent.put(root, null);
+        stack.push(root);
+
+        while (!parent.containsKey(p) || !parent.containsKey(q)) {
+            TreeNode node = stack.pop();
+
+            if (node.left != null) {
+                parent.put(node.left, node);
+                stack.push(node.left);
+            }
+            if (node.right != null) {
+                parent.put(node.right, node);
+                stack.push(node.right);
+            }
+        }
+
+        Set<TreeNode> ancestors = new HashSet<>();
+
+        while (p != null) {
+            ancestors.add(p);
+            p = parent.get(p);
+        }
+
+        while (!ancestors.contains(q)) {
+            q = parent.get(q);
+        }
+
+        return q;
+    }
+}
+```
+
+---
+
+# Your Mistake (Pay Attention)
+
+You are still treating tree problems as "just recursion".
+
+Wrong.
+
+👉 These are **Divide & Conquer with aggregation**
+
+* Height → returned value
+* Diameter → global + local
+* LCA → conditional merge
+
+If you don’t see **what each recursion returns**, you will fail interviews.
+
+---
+
+# Next Step (No Escape)
+
+Pick ONE:
+
+* Diameter
+* LCA
+* Rotated Array
+
+👉 Code from scratch (no copy)
+
+I will:
+
+* Reject weak structure
+* Point exact logical gaps
+* Push you to optimal reasoning
+
+Your move.

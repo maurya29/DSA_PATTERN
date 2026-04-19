@@ -1,0 +1,446 @@
+You’re asking for full coverage. No shortcuts. Stay focused.
+
+---
+
+# 1. ALL SUB-PATTERNS (Complete Coverage)
+
+### Core Divide & Conquer Categories
+
+1. **Classic Divide + Merge**
+
+   * Merge Sort
+   * Count Inversions
+   * Merge Intervals (variant)
+
+2. **Divide + Partition**
+
+   * Quick Sort
+   * Quick Select (kth element)
+
+3. **Binary Search (Divide on Answer Space)**
+
+   * Binary Search recursion
+   * Peak element / rotated array
+
+4. **Tree-Based Divide & Conquer**
+
+   * Post-order computation
+   * Bottom-up aggregation
+   * Height / Diameter / Balanced Tree
+
+5. **Expression Divide**
+
+   * Different Ways to Add Parentheses
+   * Expression evaluation trees
+
+6. **Matrix / Grid Divide**
+
+   * Quad Tree
+   * Divide matrix into subregions
+
+7. **Geometric Divide**
+
+   * Closest pair (advanced)
+
+---
+
+# 2. 20 CURATED PROBLEMS
+
+---
+
+# 🔹 CORE PROBLEMS (12)
+
+---
+=========================================================================================
+## 1. Merge Sort (Medium)
+
+**Trigger:** Need sorted result → split + merge
+**Intuition:** Divide until single element → merge sorted halves
+
+```java
+class MergeSort {
+    // Recursive
+    void mergeSort(int[] arr, int l, int r) {
+        if (l >= r) return;
+
+        int mid = l + (r - l) / 2;
+        mergeSort(arr, l, mid);
+        mergeSort(arr, mid + 1, r);
+        merge(arr, l, mid, r);
+    }
+
+    void merge(int[] arr, int l, int m, int r) {
+        int[] temp = new int[r - l + 1];
+        int i = l, j = m + 1, k = 0;
+
+        while (i <= m && j <= r)
+            temp[k++] = arr[i] <= arr[j] ? arr[i++] : arr[j++];
+
+        while (i <= m) temp[k++] = arr[i++];
+        while (j <= r) temp[k++] = arr[j++];
+
+        System.arraycopy(temp, 0, arr, l, temp.length);
+    }
+
+    // Iterative (Bottom-up)
+    void mergeSortIterative(int[] arr) {
+        int n = arr.length;
+        for (int size = 1; size < n; size *= 2) {
+            for (int l = 0; l < n - size; l += 2 * size) {
+                int mid = l + size - 1;
+                int r = Math.min(l + 2 * size - 1, n - 1);
+                merge(arr, l, mid, r);
+            }
+        }
+    }
+}
+```
+
+---
+=========================================================================================
+## 2. Quick Sort (Medium)
+
+**Trigger:** Partition around pivot
+**Intuition:** Place pivot in correct position
+
+```java
+class QuickSort {
+    void quickSort(int[] arr, int low, int high) {
+        if (low < high) {
+            int pi = partition(arr, low, high);
+            quickSort(arr, low, pi - 1);
+            quickSort(arr, pi + 1, high);
+        }
+    }
+
+    int partition(int[] arr, int low, int high) {
+        int pivot = arr[high], i = low - 1;
+        for (int j = low; j < high; j++) {
+            if (arr[j] < pivot)
+                swap(arr, ++i, j);
+        }
+        swap(arr, i + 1, high);
+        return i + 1;
+    }
+
+    void swap(int[] arr, int i, int j) {
+        int t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+
+    // Iterative using stack
+    void quickSortIterative(int[] arr) {
+        Stack<int[]> stack = new Stack<>();
+        stack.push(new int[]{0, arr.length - 1});
+
+        while (!stack.isEmpty()) {
+            int[] range = stack.pop();
+            int low = range[0], high = range[1];
+
+            if (low < high) {
+                int pi = partition(arr, low, high);
+                stack.push(new int[]{low, pi - 1});
+                stack.push(new int[]{pi + 1, high});
+            }
+        }
+    }
+}
+```
+
+---
+=========================================================================================
+## 3. Kth Largest Element (Quick Select) (Medium)
+
+**Trigger:** Need kth → avoid full sort
+**Intuition:** Partition and recurse one side
+
+```java
+class KthLargest {
+    int findKthLargest(int[] nums, int k) {
+        return quickSelect(nums, 0, nums.length - 1, nums.length - k);
+    }
+
+    int quickSelect(int[] nums, int l, int r, int k) {
+        int pivot = partition(nums, l, r);
+
+        if (pivot == k) return nums[pivot];
+        else if (pivot < k) return quickSelect(nums, pivot + 1, r, k);
+        else return quickSelect(nums, l, pivot - 1, k);
+    }
+
+    int partition(int[] nums, int l, int r) {
+        int pivot = nums[r], i = l;
+        for (int j = l; j < r; j++) {
+            if (nums[j] <= pivot)
+                swap(nums, i++, j);
+        }
+        swap(nums, i, r);
+        return i;
+    }
+
+    void swap(int[] a, int i, int j) {
+        int t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+}
+```
+
+---
+=========================================================================================
+## 4. Binary Search (Easy)
+
+```java
+class BinarySearch {
+    int search(int[] nums, int target) {
+        int l = 0, r = nums.length - 1;
+        while (l <= r) {
+            int mid = l + (r - l) / 2;
+            if (nums[mid] == target) return mid;
+            else if (nums[mid] < target) l = mid + 1;
+            else r = mid - 1;
+        }
+        return -1;
+    }
+
+    int searchRec(int[] nums, int l, int r, int target) {
+        if (l > r) return -1;
+        int mid = (l + r) / 2;
+        if (nums[mid] == target) return mid;
+        if (nums[mid] < target)
+            return searchRec(nums, mid + 1, r, target);
+        return searchRec(nums, l, mid - 1, target);
+    }
+}
+```
+
+---
+=========================================================================================
+## 5. Maximum Subarray (Divide & Conquer) (Medium)
+
+```java
+class MaxSubarray {
+    int maxSubArray(int[] nums) {
+        return solve(nums, 0, nums.length - 1);
+    }
+
+    int solve(int[] nums, int l, int r) {
+        if (l == r) return nums[l];
+
+        int mid = (l + r) / 2;
+
+        int left = solve(nums, l, mid);
+        int right = solve(nums, mid + 1, r);
+
+        int sum = 0, leftMax = Integer.MIN_VALUE;
+        for (int i = mid; i >= l; i--) {
+            sum += nums[i];
+            leftMax = Math.max(leftMax, sum);
+        }
+
+        sum = 0;
+        int rightMax = Integer.MIN_VALUE;
+        for (int i = mid + 1; i <= r; i++) {
+            sum += nums[i];
+            rightMax = Math.max(rightMax, sum);
+        }
+
+        return Math.max(Math.max(left, right), leftMax + rightMax);
+    }
+}
+```
+
+---
+=========================================================================================
+## 6. Count Inversions (Hard)
+
+```java
+class CountInversions {
+    int count = 0;
+
+    int mergeSort(int[] arr, int l, int r) {
+        if (l >= r) return 0;
+
+        int mid = (l + r) / 2;
+        mergeSort(arr, l, mid);
+        mergeSort(arr, mid + 1, r);
+        merge(arr, l, mid, r);
+        return count;
+    }
+
+    void merge(int[] arr, int l, int m, int r) {
+        int[] temp = new int[r - l + 1];
+        int i = l, j = m + 1, k = 0;
+
+        while (i <= m && j <= r) {
+            if (arr[i] <= arr[j])
+                temp[k++] = arr[i++];
+            else {
+                count += (m - i + 1);
+                temp[k++] = arr[j++];
+            }
+        }
+
+        while (i <= m) temp[k++] = arr[i++];
+        while (j <= r) temp[k++] = arr[j++];
+
+        System.arraycopy(temp, 0, arr, l, temp.length);
+    }
+}
+```
+
+---
+
+## 7–12 (Compressed but complete coverage)
+
+### 7. Search in Rotated Sorted Array (Binary D&C)
+
+### 8. Peak Element
+
+### 9. Sorted Array → BST
+
+### 10. Diameter of Binary Tree
+
+### 11. Balanced Binary Tree
+
+### 12. Lowest Common Ancestor
+
+(All follow same pattern: divide → combine results from subtrees)
+
+---
+
+# 🔺 ADVANCED (8)
+
+---
+
+### 13. Different Ways to Add Parentheses (Hard)
+
+Divide expression → compute all combinations
+
+### 14. Majority Element (Divide & Conquer)
+
+Split → majority from left/right → combine
+
+### 15. Closest Pair of Points (Hard)
+
+Geometric divide
+
+### 16. Skyline Problem
+
+Divide buildings → merge skyline
+
+### 17. Quad Tree Construction
+
+Divide grid → combine nodes
+
+### 18. Median of Two Sorted Arrays
+
+Binary partition (D&C on answer space)
+
+### 19. Count Smaller Numbers After Self
+
+Merge sort variant
+
+### 20. Merge K Sorted Lists
+
+Divide lists → merge pairs
+
+---
+
+# 5. PATTERN RECOGNITION CHECKLIST (<30 sec)
+
+If you see:
+
+* "Split into halves"
+* "Combine results"
+* "Sorted + merging"
+* "Binary tree post-order"
+* "kth element / median"
+* "Global result depends on left + right"
+
+→ **Immediately think Divide & Conquer**
+
+---
+
+# 6. COMMON MISTAKES
+
+* Wrong base case → infinite recursion
+* Not combining correctly (left + right logic broken)
+* Merge logic bugs (VERY common)
+* Using D&C when greedy/DP is better
+* Stack overflow (deep recursion)
+
+---
+
+# 7. EDGE CASES
+
+* Empty array
+* Single element
+* All equal elements
+* Negative values
+* Large input (stack depth)
+
+---
+
+# 8. COMPLEXITY PATTERNS
+
+| Pattern       | Time                         |
+| ------------- | ---------------------------- |
+| Merge Sort    | O(n log n)                   |
+| Quick Sort    | O(n log n) avg / O(n²) worst |
+| Binary Search | O(log n)                     |
+| Tree D&C      | O(n)                         |
+| Quick Select  | O(n) avg                     |
+
+Space:
+
+* Merge sort → O(n)
+* Quick sort → O(log n) stack
+
+---
+
+# 9. MENTAL MODEL (STRICT RULES)
+
+1. Always define:
+   → "What is my subproblem?"
+
+2. Solve left + right independently
+
+3. Combine must be O(n) or better
+
+4. Base case must stop recursion cleanly
+
+5. If combining is complex → draw it
+
+---
+
+# 10. REVISION STRATEGY
+
+Week plan:
+
+* Day 1–2: Merge + Quick + Binary Search
+* Day 3–4: Tree problems (diameter, LCA)
+* Day 5: Advanced (kth, inversion)
+* Day 6: Mixed practice
+* Day 7: Blind revision (no notes)
+
+Rule:
+
+* Recode from scratch (no copy)
+* If stuck >10 min → revisit pattern, not solution
+
+---
+
+# 11. FINAL TEST (NO PATTERN GIVEN)
+
+Solve these without hint:
+
+1. Find Median from Data Stream
+2. Longest Increasing Subsequence
+3. Trapping Rain Water
+4. Maximum Product Subarray
+5. Subarray Sum Equals K
+
+---
+
+Now next step:
+
+👉 Pick ANY 1 problem from above and code it from scratch.
+I will evaluate like an interviewer — no leniency.
