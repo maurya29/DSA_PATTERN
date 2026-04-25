@@ -455,6 +455,158 @@ class Solution {
 
 **Difficulty:** Hard
 
+APPROACH 1: Prefix + Suffix Arrays (Basic Traversal Thinking)
+Iterative
+class Solution {
+    public int trap(int[] height) {
+        int n = height.length;
+        if (n == 0) return 0;
+
+        int[] leftMax = new int[n];
+        int[] rightMax = new int[n];
+
+        // build left max array
+        leftMax[0] = height[0];
+        for (int i = 1; i < n; i++) {
+            // max till index i from left
+            leftMax[i] = Math.max(leftMax[i - 1], height[i]);
+        }
+
+        // build right max array
+        rightMax[n - 1] = height[n - 1];
+        for (int i = n - 2; i >= 0; i--) {
+            // max till index i from right
+            rightMax[i] = Math.max(rightMax[i + 1], height[i]);
+        }
+
+        int water = 0;
+
+        // calculate trapped water
+        for (int i = 0; i < n; i++) {
+            int minHeight = Math.min(leftMax[i], rightMax[i]);
+
+            // only positive contribution
+            if (minHeight > height[i]) {
+                water += minHeight - height[i];
+            }
+        }
+
+        return water;
+    }
+}
+Recursive (Not practical, but for pattern completeness)
+class Solution {
+    public int trap(int[] height) {
+        int n = height.length;
+        if (n == 0) return 0;
+
+        int[] leftMax = new int[n];
+        int[] rightMax = new int[n];
+
+        buildLeft(height, leftMax, 0);
+        buildRight(height, rightMax, n - 1);
+
+        return calculate(height, leftMax, rightMax, 0);
+    }
+
+    private void buildLeft(int[] h, int[] left, int i) {
+        if (i == h.length) return;
+
+        if (i == 0) left[i] = h[i];
+        else left[i] = Math.max(left[i - 1], h[i]);
+
+        buildLeft(h, left, i + 1);
+    }
+
+    private void buildRight(int[] h, int[] right, int i) {
+        if (i < 0) return;
+
+        if (i == h.length - 1) right[i] = h[i];
+        else right[i] = Math.max(right[i + 1], h[i]);
+
+        buildRight(h, right, i - 1);
+    }
+
+    private int calculate(int[] h, int[] l, int[] r, int i) {
+        if (i == h.length) return 0;
+
+        int water = 0;
+        int min = Math.min(l[i], r[i]);
+
+        if (min > h[i]) {
+            water = min - h[i];
+        }
+
+        return water + calculate(h, l, r, i + 1);
+    }
+}
+✅ APPROACH 2: Two Pointer (OPTIMAL — Interview Expectation)
+Iterative (Must know)
+class Solution {
+    public int trap(int[] height) {
+        int left = 0, right = height.length - 1;
+
+        int leftMax = 0, rightMax = 0;
+        int water = 0;
+
+        while (left < right) {
+
+            // process smaller side
+            if (height[left] < height[right]) {
+
+                if (height[left] >= leftMax) {
+                    // update left boundary
+                    leftMax = height[left];
+                } else {
+                    // trapped water
+                    water += leftMax - height[left];
+                }
+
+                left++;
+
+            } else {
+
+                if (height[right] >= rightMax) {
+                    // update right boundary
+                    rightMax = height[right];
+                } else {
+                    // trapped water
+                    water += rightMax - height[right];
+                }
+
+                right--;
+            }
+        }
+
+        return water;
+    }
+}
+Recursive Version (Two Pointer Style — Rare but possible)
+class Solution {
+    public int trap(int[] height) {
+        return helper(height, 0, height.length - 1, 0, 0);
+    }
+
+    private int helper(int[] h, int l, int r, int leftMax, int rightMax) {
+        if (l >= r) return 0;
+
+        if (h[l] < h[r]) {
+            if (h[l] >= leftMax) {
+                return helper(h, l + 1, r, h[l], rightMax);
+            } else {
+                return (leftMax - h[l]) + helper(h, l + 1, r, leftMax, rightMax);
+            }
+        } else {
+            if (h[r] >= rightMax) {
+                return helper(h, l, r - 1, leftMax, h[r]);
+            } else {
+                return (rightMax - h[r]) + helper(h, l, r - 1, leftMax, rightMax);
+            }
+        }
+    }
+}
+🔴
+
 ---
 =========================================================================
 ## 16. Maximum Subarray (Kadane)
@@ -524,11 +676,185 @@ class Solution {
 
 **Difficulty:** Medium
 
+APPROACH 1: Reverse Method (Optimal)
+Iterative
+class Solution {
+    public void rotate(int[] nums, int k) {
+        int n = nums.length;
+
+        // handle k > n
+        k = k % n;
+
+        // reverse whole array
+        reverse(nums, 0, n - 1);
+
+        // reverse first k elements
+        reverse(nums, 0, k - 1);
+
+        // reverse remaining
+        reverse(nums, k, n - 1);
+    }
+
+    private void reverse(int[] arr, int l, int r) {
+        while (l < r) {
+            // swap
+            int temp = arr[l];
+            arr[l] = arr[r];
+            arr[r] = temp;
+
+            l++;
+            r--;
+        }
+    }
+}
+Recursive
+class Solution {
+    public void rotate(int[] nums, int k) {
+        int n = nums.length;
+        k = k % n;
+
+        reverse(nums, 0, n - 1);
+        reverse(nums, 0, k - 1);
+        reverse(nums, k, n - 1);
+    }
+
+    private void reverse(int[] arr, int l, int r) {
+        if (l >= r) return;
+
+        // swap
+        int temp = arr[l];
+        arr[l] = arr[r];
+        arr[r] = temp;
+
+        reverse(arr, l + 1, r - 1);
+    }
+}
+✅ APPROACH 2: Extra Array (Basic Traversal)
+Iterative
+class Solution {
+    public void rotate(int[] nums, int k) {
+        int n = nums.length;
+        int[] res = new int[n];
+
+        for (int i = 0; i < n; i++) {
+            // place element at rotated position
+            res[(i + k) % n] = nums[i];
+        }
+
+        // copy back
+        for (int i = 0; i < n; i++) {
+            nums[i] = res[i];
+        }
+    }
+}
+Recursive (Copy Back)
+class Solution {
+    public void rotate(int[] nums, int k) {
+        int n = nums.length;
+        int[] res = new int[n];
+
+        fill(nums, res, 0, k, n);
+        copy(nums, res, 0);
+    }
+
+    private void fill(int[] nums, int[] res, int i, int k, int n) {
+        if (i == n) return;
+
+        res[(i + k) % n] = nums[i];
+        fill(nums, res, i + 1, k, n);
+    }
+
+    private void copy(int[] nums, int[] res, int i) {
+        if (i == nums.length) return;
+
+        nums[i] = res[i];
+        copy(nums, res, i + 1);
+    }
+}
+=================================================================================
+
 ---
 
 ## 20. Equilibrium Index
 
 **Difficulty:** Medium
+
+APPROACH 1: Single Pass (Optimal)
+Iterative
+class Solution {
+    public int equilibriumIndex(int[] arr) {
+        int total = 0;
+
+        // total sum
+        for (int num : arr) {
+            total += num;
+        }
+
+        int leftSum = 0;
+
+        for (int i = 0; i < arr.length; i++) {
+            int rightSum = total - leftSum - arr[i];
+
+            // check condition
+            if (leftSum == rightSum) {
+                return i;
+            }
+
+            leftSum += arr[i];
+        }
+
+        return -1;
+    }
+}
+Recursive
+class Solution {
+    public int equilibriumIndex(int[] arr) {
+        int total = totalSum(arr, 0);
+        return helper(arr, 0, 0, total);
+    }
+
+    private int totalSum(int[] arr, int i) {
+        if (i == arr.length) return 0;
+
+        return arr[i] + totalSum(arr, i + 1);
+    }
+
+    private int helper(int[] arr, int i, int leftSum, int total) {
+        if (i == arr.length) return -1;
+
+        int rightSum = total - leftSum - arr[i];
+
+        if (leftSum == rightSum) return i;
+
+        return helper(arr, i + 1, leftSum + arr[i], total);
+    }
+}
+✅ APPROACH 2: Prefix Array
+Iterative
+class Solution {
+    public int equilibriumIndex(int[] arr) {
+        int n = arr.length;
+        int[] prefix = new int[n];
+
+        prefix[0] = arr[0];
+
+        // build prefix
+        for (int i = 1; i < n; i++) {
+            prefix[i] = prefix[i - 1] + arr[i];
+        }
+
+        for (int i = 0; i < n; i++) {
+            int left = (i == 0) ? 0 : prefix[i - 1];
+            int right = prefix[n - 1] - prefix[i];
+
+            if (left == right) return i;
+        }
+
+        return -1;
+    }
+}
+
+=======================================================================================
 
 ---
 

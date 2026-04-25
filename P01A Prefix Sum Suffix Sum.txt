@@ -423,6 +423,314 @@ class Solution {
 *(Codes omitted here would normally be included, but you should attempt them first—interview discipline.)*
 
 ---
+=========================================================================================
+13. Minimum Size Subarray Sum (Medium)
+
+Trigger: smallest window ≥ target
+Intuition: sliding window > prefix (positive numbers only)
+
+Iterative (Optimal)
+class Solution {
+    public int minSubArrayLen(int target, int[] nums) {
+        int left = 0, sum = 0, minLen = Integer.MAX_VALUE;
+
+        for (int right = 0; right < nums.length; right++) {
+            sum += nums[right];
+
+            while (sum >= target) {
+                minLen = Math.min(minLen, right - left + 1);
+                sum -= nums[left++];
+            }
+        }
+
+        return minLen == Integer.MAX_VALUE ? 0 : minLen;
+    }
+}
+Recursive (Brute)
+class SolutionRec {
+    public int minSubArrayLen(int target, int[] nums) {
+        return helper(nums, target, 0);
+    }
+
+    private int helper(int[] nums, int target, int start) {
+        if (start == nums.length) return Integer.MAX_VALUE;
+
+        int sum = 0, min = Integer.MAX_VALUE;
+
+        for (int i = start; i < nums.length; i++) {
+            sum += nums[i];
+            if (sum >= target) {
+                min = Math.min(min, i - start + 1);
+                break;
+            }
+        }
+
+        return Math.min(min, helper(nums, target, start + 1));
+    }
+}
+
+=========================================================================================
+🔷 14. Longest Subarray with Sum K (Medium)
+
+Trigger: longest length with sum = k
+Intuition: store first occurrence of prefix
+
+Iterative
+class Solution {
+    public int maxSubArrayLen(int[] nums, int k) {
+        Map<Integer, Integer> map = new HashMap<>();
+        map.put(0, -1);
+
+        int sum = 0, maxLen = 0;
+
+        for (int i = 0; i < nums.length; i++) {
+            sum += nums[i];
+
+            if (map.containsKey(sum - k)) {
+                maxLen = Math.max(maxLen, i - map.get(sum - k));
+            }
+
+            map.putIfAbsent(sum, i);
+        }
+
+        return maxLen;
+    }
+}
+Recursive (Brute)
+class SolutionRec {
+    public int maxSubArrayLen(int[] nums, int k) {
+        return helper(nums, k, 0);
+    }
+
+    private int helper(int[] nums, int k, int start) {
+        if (start == nums.length) return 0;
+
+        int sum = 0, max = 0;
+
+        for (int i = start; i < nums.length; i++) {
+            sum += nums[i];
+            if (sum == k) {
+                max = Math.max(max, i - start + 1);
+            }
+        }
+
+        return Math.max(max, helper(nums, k, start + 1));
+    }
+}
+
+=========================================================================================
+🔷 15. Count of Range Sum (Hard)
+
+Trigger: count subarrays in range
+Intuition: prefix + merge sort (ordered sums)
+
+Iterative (Divide & Conquer)
+class Solution {
+    public int countRangeSum(int[] nums, int lower, int upper) {
+        long[] prefix = new long[nums.length + 1];
+
+        for (int i = 0; i < nums.length; i++) {
+            prefix[i + 1] = prefix[i] + nums[i];
+        }
+
+        return mergeSort(prefix, 0, prefix.length - 1, lower, upper);
+    }
+
+    private int mergeSort(long[] arr, int left, int right, int lower, int upper) {
+        if (left >= right) return 0;
+
+        int mid = (left + right) / 2;
+
+        int count = mergeSort(arr, left, mid, lower, upper)
+                + mergeSort(arr, mid + 1, right, lower, upper);
+
+        int j = mid + 1, k = mid + 1;
+
+        for (int i = left; i <= mid; i++) {
+            while (k <= right && arr[k] - arr[i] < lower) k++;
+            while (j <= right && arr[j] - arr[i] <= upper) j++;
+            count += j - k;
+        }
+
+        Arrays.sort(arr, left, right + 1);
+        return count;
+    }
+}
+
+=========================================================================================
+🔷 16. Maximum Product Subarray (Medium)
+
+Trigger: product max
+Intuition: prefix + suffix (handle negatives)
+
+Iterative
+class Solution {
+    public int maxProduct(int[] nums) {
+        int max = Integer.MIN_VALUE;
+
+        int prefix = 1, suffix = 1;
+        int n = nums.length;
+
+        for (int i = 0; i < n; i++) {
+            prefix = (prefix == 0 ? 1 : prefix) * nums[i];
+            suffix = (suffix == 0 ? 1 : suffix) * nums[n - 1 - i];
+
+            max = Math.max(max, Math.max(prefix, suffix));
+        }
+
+        return max;
+    }
+}
+Recursive (Brute)
+class SolutionRec {
+    public int maxProduct(int[] nums) {
+        return helper(nums, 0);
+    }
+
+    private int helper(int[] nums, int start) {
+        if (start == nums.length) return Integer.MIN_VALUE;
+
+        int prod = 1, max = Integer.MIN_VALUE;
+
+        for (int i = start; i < nums.length; i++) {
+            prod *= nums[i];
+            max = Math.max(max, prod);
+        }
+
+        return Math.max(max, helper(nums, start + 1));
+    }
+}
+
+=========================================================================================
+🔷 17. Split Array Largest Sum (Hard)
+
+Trigger: minimize max subarray sum
+Intuition: binary search + prefix feasibility
+
+class Solution {
+    public int splitArray(int[] nums, int k) {
+        int left = 0, right = 0;
+
+        for (int num : nums) {
+            left = Math.max(left, num);
+            right += num;
+        }
+
+        while (left < right) {
+            int mid = left + (right - left) / 2;
+
+            if (canSplit(nums, k, mid)) {
+                right = mid;
+            } else {
+                left = mid + 1;
+            }
+        }
+
+        return left;
+    }
+
+    private boolean canSplit(int[] nums, int k, int maxSum) {
+        int count = 1, sum = 0;
+
+        for (int num : nums) {
+            if (sum + num > maxSum) {
+                count++;
+                sum = num;
+            } else {
+                sum += num;
+            }
+        }
+
+        return count <= k;
+    }
+}
+
+=========================================================================================
+🔷 18. Car Pooling (Medium)
+
+Trigger: range updates
+Intuition: difference array
+
+class Solution {
+    public boolean carPooling(int[][] trips, int capacity) {
+        int[] diff = new int[1001];
+
+        for (int[] t : trips) {
+            diff[t[1]] += t[0];
+            diff[t[2]] -= t[0];
+        }
+
+        int curr = 0;
+
+        for (int d : diff) {
+            curr += d;
+            if (curr > capacity) return false;
+        }
+
+        return true;
+    }
+}
+
+=========================================================================================
+🔷 19. Corporate Flight Bookings (Medium)
+
+Trigger: multiple range increments
+Intuition: difference array
+
+class Solution {
+    public int[] corpFlightBookings(int[][] bookings, int n) {
+        int[] diff = new int[n];
+
+        for (int[] b : bookings) {
+            diff[b[0] - 1] += b[2];
+            if (b[1] < n) diff[b[1]] -= b[2];
+        }
+
+        for (int i = 1; i < n; i++) {
+            diff[i] += diff[i - 1];
+        }
+
+        return diff;
+    }
+}
+
+=========================================================================================
+🔷 20. Grid Game (Medium)
+
+Trigger: minimize opponent score
+Intuition: prefix + suffix split
+
+class Solution {
+    public long gridGame(int[][] grid) {
+        int n = grid[0].length;
+
+        long topSum = 0;
+        for (int val : grid[0]) topSum += val;
+
+        long bottomSum = 0, res = Long.MAX_VALUE;
+
+        for (int i = 0; i < n; i++) {
+            topSum -= grid[0][i];
+            res = Math.min(res, Math.max(topSum, bottomSum));
+            bottomSum += grid[1][i];
+        }
+
+        return res;
+    }
+}
+
+=========================================================================================
+
+🔴 Critical Interview Notes (You MUST internalize)
+Sliding window fails with negatives → use prefix
+Difference array = range update optimization
+Prefix + HashMap = count / longest problems
+Prefix + sorting = hard problems (range sum)
+Prefix + suffix = split / exclusion problems
+
+=========================================================================================
+
+
 
 # 5. Pattern Recognition Checklist (30 sec)
 
