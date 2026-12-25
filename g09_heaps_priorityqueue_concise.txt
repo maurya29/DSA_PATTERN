@@ -1,0 +1,372 @@
+# 09 — Heaps / PriorityQueue
+
+## Q1: Kth Largest Element in an Array (LeetCode #215)
+**Question:** Given an integer array `nums` and an integer `k`, return the `k`th largest element in the array (sorted order, not distinct).
+
+**Examples:**
+* **Example 1:** Input: `nums = [3,2,1,5,6,4], k = 2` → Output: `5` (Sorted: [1,2,3,4,5,6]; 2nd largest is 5).
+* **Example 2:** Input: `nums = [3,2,3,1,2,4,5,5,6], k = 4` → Output: `4` (4th largest counting duplicates is 4).
+
+**Code:**
+```java
+class Solution {
+    public int findKthLargest(int[] nums, int k) {
+        PriorityQueue<Integer> minHeap = new PriorityQueue<>();
+        for (int num : nums) {
+            minHeap.offer(num);
+            if (minHeap.size() > k) {
+                minHeap.poll();
+            }
+        }
+        return minHeap.peek();
+    }
+}
+```
+
+**Time Complexity:** `O(N log K)`
+
+---
+
+## Q2: Top K Frequent Elements (LeetCode #347)
+**Question:** Given an integer array `nums` and an integer `k`, return the `k` most frequent elements in any order.
+
+**Examples:**
+* **Example 1:** Input: `nums = [1,1,1,2,2,3], k = 2` → Output: `[1,2]` (1 appears 3x, 2 appears 2x).
+* **Example 2:** Input: `nums = [1], k = 1` → Output: `[1]`.
+
+**Code:**
+```java
+class Solution {
+    public int[] topKFrequent(int[] nums, int k) {
+        Map<Integer, Integer> freq = new HashMap<>();
+        for (int n : nums) freq.merge(n, 1, Integer::sum);
+
+        PriorityQueue<Integer> minHeap = new PriorityQueue<>(
+            (a, b) -> Integer.compare(freq.get(a), freq.get(b))
+        );
+        for (int key : freq.keySet()) {
+            minHeap.offer(key);
+            if (minHeap.size() > k) {
+                minHeap.poll();
+            }
+        }
+        int[] res = new int[k];
+        for (int i = 0; i < k; i++) res[i] = minHeap.poll();
+        return res;
+    }
+}
+```
+
+**Time Complexity:** `O(N + U log K)` where `U` is the number of unique elements.
+
+---
+
+## Q3: K Closest Points to Origin (LeetCode #973)
+**Question:** Given an array of points `points[i] = [x, y]` and integer `k`, return the `k` closest points to origin `(0, 0)` by Euclidean distance.
+
+**Examples:**
+* **Example 1:** Input: `points = [[1,3],[-2,2]], k = 1` → Output: `[[-2,2]]` (d² = 8 < 10).
+* **Example 2:** Input: `points = [[3,3],[5,-1],[-2,4]], k = 2` → Output: `[[3,3],[-2,4]]` (d² = 18, 20 < 26).
+
+**Code:**
+```java
+class Solution {
+    public int[][] kClosest(int[][] points, int k) {
+        PriorityQueue<int[]> maxHeap = new PriorityQueue<>((a, b) -> {
+            long distA = (long) a[0] * a[0] + (long) a[1] * a[1];
+            long distB = (long) b[0] * b[0] + (long) b[1] * b[1];
+            return Long.compare(distB, distA);
+        });
+        for (int[] p : points) {
+            maxHeap.offer(p);
+            if (maxHeap.size() > k) {
+                maxHeap.poll();
+            }
+        }
+        int[][] res = new int[k][2];
+        for (int i = 0; i < k; i++) res[i] = maxHeap.poll();
+        return res;
+    }
+}
+```
+
+**Time Complexity:** `O(N log K)`
+
+---
+
+## Q4: Merge k Sorted Lists (LeetCode #23)
+**Question:** You are given an array of `k` linked lists, each sorted in ascending order. Merge them into one sorted linked list.
+
+**Examples:**
+* **Example 1:** Input: `lists = [[1,4,5],[1,3,4],[2,6]]` → Output: `[1,1,2,3,4,4,5,6]`.
+* **Example 2:** Input: `lists = []` → Output: `[]`.
+
+**Code:**
+```java
+class Solution {
+    public ListNode mergeKLists(ListNode[] lists) {
+        if (lists == null || lists.length == 0) return null;
+        PriorityQueue<ListNode> minHeap = new PriorityQueue<>(
+            (a, b) -> Integer.compare(a.val, b.val)
+        );
+        for (ListNode head : lists) {
+            if (head != null) minHeap.offer(head);
+        }
+        ListNode dummy = new ListNode(0), tail = dummy;
+        while (!minHeap.isEmpty()) {
+            ListNode cur = minHeap.poll();
+            tail.next = cur;
+            tail = tail.next;
+            if (cur.next != null) minHeap.offer(cur.next);
+        }
+        return dummy.next;
+    }
+}
+```
+
+**Time Complexity:** `O(N log K)` where `N` is the total number of nodes.
+
+---
+
+## Q5: Find K Pairs with Smallest Sums (LeetCode #373)
+**Question:** Given two ascending sorted integer arrays `nums1` and `nums2` and integer `k`, return the `k` pairs `(u, v)` with the smallest sums.
+
+**Examples:**
+* **Example 1:** Input: `nums1 = [1,7,11], nums2 = [2,4,6], k = 3` → Output: `[[1,2],[1,4],[1,6]]`.
+* **Example 2:** Input: `nums1 = [1,1,2], nums2 = [1,2,3], k = 2` → Output: `[[1,1],[1,1]]`.
+
+**Code:**
+```java
+class Solution {
+    public List<List<Integer>> kSmallestPairs(int[] nums1, int[] nums2, int k) {
+        List<List<Integer>> res = new ArrayList<>();
+        if (nums1.length == 0 || nums2.length == 0 || k == 0) return res;
+        PriorityQueue<int[]> minHeap = new PriorityQueue<>(
+            (a, b) -> Long.compare((long) nums1[a[0]] + nums2[a[1]],
+                                   (long) nums1[b[0]] + nums2[b[1]])
+        );
+        for (int i = 0; i < Math.min(nums1.length, k); i++) {
+            minHeap.offer(new int[]{i, 0});
+        }
+        while (k-- > 0 && !minHeap.isEmpty()) {
+            int[] cur = minHeap.poll();
+            int i = cur[0], j = cur[1];
+            res.add(Arrays.asList(nums1[i], nums2[j]));
+            if (j + 1 < nums2.length) {
+                minHeap.offer(new int[]{i, j + 1});
+            }
+        }
+        return res;
+    }
+}
+```
+
+**Time Complexity:** `O(K log(min(N1, K)))`
+
+---
+
+## Q6: Find Median from Data Stream (LeetCode #295)
+**Question:** Design a data structure supporting `addNum(int num)` and `findMedian()` over a stream of integers.
+
+**Examples:**
+* **Example 1:** `addNum(1), addNum(2), findMedian() → 1.5`; `addNum(3), findMedian() → 2.0`.
+* **Example 2:** `addNum(-1), findMedian() → -1.0`; `addNum(-2), findMedian() → -1.5`.
+
+**Code:**
+```java
+class MedianFinder {
+    private final PriorityQueue<Integer> low = new PriorityQueue<>(Collections.reverseOrder());
+    private final PriorityQueue<Integer> high = new PriorityQueue<>();
+
+    public void addNum(int num) {
+        low.offer(num);
+        high.offer(low.poll());
+        if (low.size() < high.size()) {
+            low.offer(high.poll());
+        }
+    }
+
+    public double findMedian() {
+        if (low.size() > high.size()) return low.peek();
+        return (low.peek() + high.peek()) / 2.0;
+    }
+}
+```
+
+**Time Complexity:** `O(log N)` for `addNum`, `O(1)` for `findMedian`.
+
+---
+
+## Q7: Sliding Window Median (LeetCode #480)
+**Question:** Given an integer array `nums` and window size `k`, return the median of each sliding window of size `k`.
+
+**Examples:**
+* **Example 1:** Input: `nums = [1,3,-1,-3,5,3,6,7], k = 3` → Output: `[1.0,-1.0,-1.0,3.0,5.0,6.0]`.
+* **Example 2:** Input: `nums = [1,2,3,4,2,3,1,4,2], k = 3` → Output: `[2.0,3.0,3.0,3.0,2.0,3.0,2.0]`.
+
+**Code:**
+```java
+class Solution {
+    private PriorityQueue<Integer> low = new PriorityQueue<>(Collections.reverseOrder());
+    private PriorityQueue<Integer> high = new PriorityQueue<>();
+    private Map<Integer, Integer> delayed = new HashMap<>();
+    private int lowSize = 0, highSize = 0;
+
+    public double[] medianSlidingWindow(int[] nums, int k) {
+        double[] res = new double[nums.length - k + 1];
+        for (int i = 0; i < nums.length; i++) {
+            addNum(nums[i]);
+            if (i >= k) removeNum(nums[i - k]);
+            if (i >= k - 1) res[i - k + 1] = getMedian(k);
+        }
+        return res;
+    }
+
+    private void addNum(int num) {
+        if (low.isEmpty() || num <= low.peek()) { low.offer(num); lowSize++; }
+        else { high.offer(num); highSize++; }
+        balance();
+    }
+
+    private void removeNum(int num) {
+        delayed.merge(num, 1, Integer::sum);
+        if (num <= low.peek()) { lowSize--; if (num == low.peek()) prune(low); }
+        else { highSize--; if (num == high.peek()) prune(high); }
+        balance();
+    }
+
+    private void balance() {
+        if (lowSize > highSize + 1) { high.offer(low.poll()); lowSize--; highSize++; prune(low); }
+        else if (lowSize < highSize) { low.offer(high.poll()); highSize--; lowSize++; prune(high); }
+    }
+
+    private void prune(PriorityQueue<Integer> heap) {
+        while (!heap.isEmpty() && delayed.getOrDefault(heap.peek(), 0) > 0) {
+            int val = heap.poll();
+            delayed.merge(val, -1, Integer::sum);
+        }
+    }
+
+    private double getMedian(int k) {
+        return (k % 2 == 1) ? low.peek() : ((long) low.peek() + high.peek()) / 2.0;
+    }
+}
+```
+
+**Time Complexity:** `O(N log K)` amortized.
+
+---
+
+## Q8: Task Scheduler (LeetCode #621)
+**Question:** Given an array of CPU `tasks` (uppercase letters) and cooldown `n` between identical tasks, return the minimum total intervals required.
+
+**Examples:**
+* **Example 1:** Input: `tasks = ['A','A','A','B','B','B'], n = 2` → Output: `8` (`A → B → idle → A → B → idle → A → B`).
+* **Example 2:** Input: `tasks = ['A','A','A','B','B','B'], n = 0` → Output: `6`.
+
+**Code:**
+```java
+class Solution {
+    public int leastInterval(char[] tasks, int n) {
+        int[] freq = new int[26];
+        for (char t : tasks) freq[t - 'A']++;
+
+        PriorityQueue<Integer> maxHeap = new PriorityQueue<>(Collections.reverseOrder());
+        for (int f : freq) if (f > 0) maxHeap.offer(f);
+
+        Queue<int[]> cooldown = new ArrayDeque<>();
+        int time = 0;
+
+        while (!maxHeap.isEmpty() || !cooldown.isEmpty()) {
+            time++;
+            if (!maxHeap.isEmpty()) {
+                int rem = maxHeap.poll() - 1;
+                if (rem > 0) cooldown.offer(new int[]{rem, time + n});
+            }
+            if (!cooldown.isEmpty() && cooldown.peek()[1] == time) {
+                maxHeap.offer(cooldown.poll()[0]);
+            }
+        }
+        return time;
+    }
+}
+```
+
+**Time Complexity:** `O(N log 26) = O(N)`
+
+---
+
+## Q9: Reorganize String (LeetCode #767)
+**Question:** Rearrange string `s` so no two adjacent characters are identical. Return any valid rearrangement or `""` if impossible.
+
+**Examples:**
+* **Example 1:** Input: `s = "aab"` → Output: `"aba"`.
+* **Example 2:** Input: `s = "aaab"` → Output: `""` (impossible since 3 > (4+1)/2).
+
+**Code:**
+```java
+class Solution {
+    public String reorganizeString(String s) {
+        int[] freq = new int[26];
+        for (char c : s.toCharArray()) freq[c - 'a']++;
+
+        PriorityQueue<int[]> maxHeap = new PriorityQueue<>(
+            (a, b) -> Integer.compare(b[1], a[1])
+        );
+        for (int i = 0; i < 26; i++) {
+            if (freq[i] > (s.length() + 1) / 2) return "";
+            if (freq[i] > 0) maxHeap.offer(new int[]{i, freq[i]});
+        }
+
+        StringBuilder sb = new StringBuilder();
+        int[] prev = null;
+        while (!maxHeap.isEmpty()) {
+            int[] cur = maxHeap.poll();
+            sb.append((char) ('a' + cur[0]));
+            cur[1]--;
+            if (prev != null && prev[1] > 0) maxHeap.offer(prev);
+            prev = cur;
+        }
+        return sb.toString();
+    }
+}
+```
+
+**Time Complexity:** `O(N log 26) = O(N)`
+
+---
+
+## Q10: IPO (LeetCode #502)
+**Question:** You have initial capital `w` and can complete at most `k` distinct projects. Project `i` requires `capital[i]` to start and yields `profits[i]`. Return maximized final capital.
+
+**Examples:**
+* **Example 1:** Input: `k=2, w=0, profits=[1,2,3], capital=[0,1,1]` → Output: `4` (pick project 0 → w=1, then project 2 → w=4).
+* **Example 2:** Input: `k=3, w=0, profits=[1,2,3], capital=[0,1,2]` → Output: `6`.
+
+**Code:**
+```java
+class Solution {
+    public int findMaximizedCapital(int k, int w, int[] profits, int[] capital) {
+        int n = profits.length;
+        int[][] projects = new int[n][2];
+        for (int i = 0; i < n; i++) {
+            projects[i][0] = capital[i];
+            projects[i][1] = profits[i];
+        }
+        Arrays.sort(projects, (a, b) -> Integer.compare(a[0], b[0]));
+
+        PriorityQueue<Integer> maxProfit = new PriorityQueue<>(Collections.reverseOrder());
+        int idx = 0;
+        for (int round = 0; round < k; round++) {
+            while (idx < n && projects[idx][0] <= w) {
+                maxProfit.offer(projects[idx++][1]);
+            }
+            if (maxProfit.isEmpty()) break;
+            w += maxProfit.poll();
+        }
+        return w;
+    }
+}
+```
+
+**Time Complexity:** `O(N log N + K log N)`

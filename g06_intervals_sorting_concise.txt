@@ -1,0 +1,357 @@
+# 06 — Intervals & Sorting (Concise)
+
+## 1. LeetCode #56 — Merge Intervals
+**Question:** Given an array of `intervals` where `intervals[i] = [start_i, end_i]`, merge all overlapping intervals and return an array of the non-overlapping intervals covering all input intervals.
+
+**Examples:**
+* **Example 1:** Input: `[[1,3],[2,6],[8,10],[15,18]]` → Output: `[[1,6],[8,10],[15,18]]` (since `[1,3]` and `[2,6]` overlap).
+* **Example 2:** Input: `[[1,4],[4,5]]` → Output: `[[1,5]]` (touching endpoints count as overlapping).
+
+**Code:**
+```java
+class Solution {
+    public int[][] merge(int[][] intervals) {
+        if (intervals.length <= 1) return intervals;
+        Arrays.sort(intervals, (a, b) -> Integer.compare(a[0], b[0]));
+
+        List<int[]> res = new ArrayList<>();
+        res.add(intervals[0]);
+
+        for (int i = 1; i < intervals.length; i++) {
+            int[] curr = intervals[i];
+            int[] last = res.get(res.size() - 1);
+            if (curr[0] <= last[1]) {
+                last[1] = Math.max(last[1], curr[1]);
+            } else {
+                res.add(curr);
+            }
+        }
+        return res.toArray(new int[res.size()][]);
+    }
+}
+```
+
+**Time Complexity:** `O(N log N)`
+
+---
+
+## 2. LeetCode #57 — Insert Interval
+**Question:** Given an array of non-overlapping intervals sorted by start time, insert `newInterval` such that the result remains sorted and non-overlapping (merging if needed).
+
+**Examples:**
+* **Example 1:** Input: `[[1,3],[6,9]]`, new=`[2,5]` → Output: `[[1,5],[6,9]]`
+* **Example 2:** Input: `[[1,2],[3,5],[6,7],[8,10],[12,16]]`, new=`[4,8]` → Output: `[[1,2],[3,10],[12,16]]`
+
+**Code:**
+```java
+class Solution {
+    public int[][] insert(int[][] intervals, int[] newInterval) {
+        List<int[]> res = new ArrayList<>();
+        int i = 0, n = intervals.length;
+
+        while (i < n && intervals[i][1] < newInterval[0]) {
+            res.add(intervals[i++]);
+        }
+        while (i < n && intervals[i][0] <= newInterval[1]) {
+            newInterval[0] = Math.min(newInterval[0], intervals[i][0]);
+            newInterval[1] = Math.max(newInterval[1], intervals[i][1]);
+            i++;
+        }
+        res.add(newInterval);
+        while (i < n) {
+            res.add(intervals[i++]);
+        }
+        return res.toArray(new int[res.size()][]);
+    }
+}
+```
+
+**Time Complexity:** `O(N)`
+
+---
+
+## 3. LeetCode #435 — Non-overlapping Intervals
+**Question:** Return the minimum number of intervals you need to remove to make the rest of the intervals non-overlapping. Touching endpoints like `[1,2]` and `[2,3]` are non-overlapping.
+
+**Examples:**
+* **Example 1:** Input: `[[1,2],[2,3],[3,4],[1,3]]` → Output: `1` (remove `[1,3]`).
+* **Example 2:** Input: `[[1,2],[1,2],[1,2]]` → Output: `2`
+
+**Code:**
+```java
+class Solution {
+    public int eraseOverlapIntervals(int[][] intervals) {
+        if (intervals.length == 0) return 0;
+        Arrays.sort(intervals, (a, b) -> Integer.compare(a[1], b[1]));
+
+        int removed = 0;
+        int prevEnd = intervals[0][1];
+
+        for (int i = 1; i < intervals.length; i++) {
+            if (intervals[i][0] < prevEnd) {
+                removed++;
+            } else {
+                prevEnd = intervals[i][1];
+            }
+        }
+        return removed;
+    }
+}
+```
+
+**Time Complexity:** `O(N log N)`
+
+---
+
+## 4. LeetCode #452 — Minimum Number of Arrows to Burst Balloons
+**Question:** Balloons are represented as horizontal intervals `[x_start, x_end]`. An arrow shot at `x` bursts all balloons where `x_start <= x <= x_end`. Return the minimum number of arrows to burst all balloons.
+
+**Examples:**
+* **Example 1:** Input: `[[10,16],[2,8],[1,6],[7,12]]` → Output: `2` (arrows at x=6 and x=11).
+* **Example 2:** Input: `[[1,2],[3,4],[5,6],[7,8]]` → Output: `4`
+
+**Code:**
+```java
+class Solution {
+    public int findMinArrowShots(int[][] points) {
+        if (points.length == 0) return 0;
+        Arrays.sort(points, (a, b) -> Integer.compare(a[1], b[1]));
+
+        int arrows = 1;
+        int arrowPos = points[0][1];
+
+        for (int i = 1; i < points.length; i++) {
+            if (points[i][0] > arrowPos) {
+                arrows++;
+                arrowPos = points[i][1];
+            }
+        }
+        return arrows;
+    }
+}
+```
+
+**Time Complexity:** `O(N log N)`
+
+---
+
+## 5. LeetCode #986 — Interval List Intersections
+**Question:** Given two lists of closed, pairwise disjoint, sorted intervals `firstList` and `secondList`, return the intersection of these two interval lists.
+
+**Examples:**
+* **Example 1:** Input: `[[0,2],[5,10],[13,23],[24,25]]`, `[[1,5],[8,12],[15,24],[25,26]]` → Output: `[[1,2],[5,5],[8,10],[15,23],[24,24],[25,25]]`
+* **Example 2:** Input: `[[1,3],[5,9]]`, `[]` → Output: `[]`
+
+**Code:**
+```java
+class Solution {
+    public int[][] intervalIntersection(int[][] firstList, int[][] secondList) {
+        List<int[]> res = new ArrayList<>();
+        int i = 0, j = 0;
+
+        while (i < firstList.length && j < secondList.length) {
+            int lo = Math.max(firstList[i][0], secondList[j][0]);
+            int hi = Math.min(firstList[i][1], secondList[j][1]);
+            if (lo <= hi) {
+                res.add(new int[]{lo, hi});
+            }
+            if (firstList[i][1] < secondList[j][1]) {
+                i++;
+            } else {
+                j++;
+            }
+        }
+        return res.toArray(new int[res.size()][]);
+    }
+}
+```
+
+**Time Complexity:** `O(M + N)`
+
+---
+
+## 6. LeetCode #253 — Meeting Rooms II
+**Question:** Given an array of meeting time intervals `[start, end]`, return the minimum number of conference rooms required simultaneously.
+
+**Examples:**
+* **Example 1:** Input: `[[0,30],[5,10],[15,20]]` → Output: `2`
+* **Example 2:** Input: `[[7,10],[2,4]]` → Output: `1`
+
+**Code:**
+```java
+class Solution {
+    public int minMeetingRooms(int[][] intervals) {
+        int n = intervals.length;
+        int[] starts = new int[n];
+        int[] ends = new int[n];
+        for (int i = 0; i < n; i++) {
+            starts[i] = intervals[i][0];
+            ends[i] = intervals[i][1];
+        }
+        Arrays.sort(starts);
+        Arrays.sort(ends);
+
+        int rooms = 0, maxRooms = 0;
+        int s = 0, e = 0;
+        while (s < n) {
+            if (starts[s] < ends[e]) {
+                rooms++;
+                maxRooms = Math.max(maxRooms, rooms);
+                s++;
+            } else {
+                rooms--;
+                e++;
+            }
+        }
+        return maxRooms;
+    }
+}
+```
+
+**Time Complexity:** `O(N log N)`
+
+---
+
+## 7. LeetCode #729 — My Calendar I
+**Question:** Design a `MyCalendar` class with `book(int start, int end)` (half-open interval `[start, end)`). Return `true` if it can be added without double booking, else `false`.
+
+**Examples:**
+* **Example 1:** `book(10, 20)` → `true`; `book(15, 25)` → `false`; `book(20, 30)` → `true`
+
+**Code:**
+```java
+class MyCalendar {
+    private final TreeMap<Integer, Integer> calendar = new TreeMap<>();
+
+    public boolean book(int start, int end) {
+        Integer prev = calendar.floorKey(start);
+        Integer next = calendar.ceilingKey(start);
+        if ((prev != null && calendar.get(prev) > start) ||
+            (next != null && next < end)) {
+            return false;
+        }
+        calendar.put(start, end);
+        return true;
+    }
+}
+```
+
+**Time Complexity:** `O(log N)` per `book` call
+
+---
+
+## 8. LeetCode #731 — My Calendar II
+**Question:** Design `MyCalendarTwo` where double bookings are allowed, but triple bookings must be rejected (return `false`).
+
+**Examples:**
+* **Example 1:** `book(10,20)` → `true`, `book(50,60)` → `true`, `book(10,40)` → `true`, `book(5,15)` → `false`, `book(5,10)` → `true`, `book(25,55)` → `true`
+
+**Code:**
+```java
+class MyCalendarTwo {
+    private final TreeMap<Integer, Integer> delta = new TreeMap<>();
+
+    public boolean book(int start, int end) {
+        delta.put(start, delta.getOrDefault(start, 0) + 1);
+        delta.put(end, delta.getOrDefault(end, 0) - 1);
+
+        int active = 0;
+        for (int d : delta.values()) {
+            active += d;
+            if (active >= 3) {
+                delta.put(start, delta.get(start) - 1);
+                delta.put(end, delta.get(end) + 1);
+                if (delta.get(start) == 0) delta.remove(start);
+                if (delta.get(end) == 0) delta.remove(end);
+                return false;
+            }
+        }
+        return true;
+    }
+}
+```
+
+**Time Complexity:** `O(N)` per `book` call (`O(N^2)` for `N` bookings)
+
+---
+
+## 9. LeetCode #759 — Employee Free Time
+**Question:** Given a list of sorted, non-overlapping working intervals for each employee, return the list of finite intervals representing common, positive-length free time for all employees, sorted.
+
+**Examples:**
+* **Example 1:** Input: `[[[1,2],[5,6]],[[1,3]],[[4,10]]]` → Output: `[[3,4]]`
+* **Example 2:** Input: `[[[1,3],[6,7]],[[2,4]],[[2,5],[9,12]]]` → Output: `[[5,6],[7,9]]`
+
+**Code:**
+```java
+class Solution {
+    public List<Interval> employeeFreeTime(List<List<Interval>> schedule) {
+        List<Interval> all = new ArrayList<>();
+        for (List<Interval> emp : schedule) {
+            all.addAll(emp);
+        }
+        all.sort((a, b) -> Integer.compare(a.start, b.start));
+
+        List<Interval> res = new ArrayList<>();
+        int prevEnd = all.get(0).end;
+        for (int i = 1; i < all.size(); i++) {
+            Interval curr = all.get(i);
+            if (curr.start > prevEnd) {
+                res.add(new Interval(prevEnd, curr.start));
+            }
+            prevEnd = Math.max(prevEnd, curr.end);
+        }
+        return res;
+    }
+}
+```
+
+**Time Complexity:** `O(N log N)`
+
+---
+
+## 10. LeetCode #218 — The Skyline Problem
+**Question:** Given buildings `[left, right, height]`, return the skyline formed by these buildings as a list of key points `[x, y]` (left endpoints of horizontal segments, no consecutive equal heights).
+
+**Examples:**
+* **Example 1:** Input: `[[2,9,10],[3,7,15],[5,12,12],[15,20,10],[19,24,8]]` → Output: `[[2,10],[3,15],[7,12],[12,0],[15,10],[20,8],[24,0]]`
+* **Example 2:** Input: `[[0,2,3],[2,5,3]]` → Output: `[[0,3],[5,0]]`
+
+**Code:**
+```java
+class Solution {
+    public List<List<Integer>> getSkyline(int[][] buildings) {
+        List<int[]> events = new ArrayList<>();
+        for (int[] b : buildings) {
+            events.add(new int[]{b[0], -b[2]});
+            events.add(new int[]{b[1], b[2]});
+        }
+        events.sort((a, b) -> a[0] != b[0] ? Integer.compare(a[0], b[0])
+                                           : Integer.compare(a[1], b[1]));
+
+        TreeMap<Integer, Integer> activeHeights = new TreeMap<>();
+        activeHeights.put(0, 1);
+        int prevMax = 0;
+
+        List<List<Integer>> res = new ArrayList<>();
+        for (int[] e : events) {
+            int x = e[0], h = e[1];
+            if (h < 0) {
+                activeHeights.put(-h, activeHeights.getOrDefault(-h, 0) + 1);
+            } else {
+                int cnt = activeHeights.get(h);
+                if (cnt == 1) activeHeights.remove(h);
+                else activeHeights.put(h, cnt - 1);
+            }
+            int currMax = activeHeights.lastKey();
+            if (currMax != prevMax) {
+                res.add(Arrays.asList(x, currMax));
+                prevMax = currMax;
+            }
+        }
+        return res;
+    }
+}
+```
+
+**Time Complexity:** `O(N log N)`

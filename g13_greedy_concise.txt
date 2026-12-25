@@ -1,0 +1,347 @@
+# 13 — Greedy (10 Questions)
+
+---
+
+### Q1. Jump Game — LeetCode #55
+
+**Question:**
+Given an integer array `nums` where each element represents your maximum jump length from that index, return `true` if you can reach the last index starting from index `0`, otherwise `false`.
+
+**Examples:**
+* **Example 1:** Input: `nums = [2,3,1,1,4]` → Output: `true` (jump 1 step from 0→1, then 3 steps 1→4).
+* **Example 2:** Input: `nums = [3,2,1,0,4]` → Output: `false` (always trapped at index 3 where `nums[3] = 0`).
+
+**Java Code:**
+```java
+class Solution {
+    public boolean canJump(int[] nums) {
+        int farthest = 0;
+        int last = nums.length - 1;
+
+        for (int i = 0; i <= last; i++) {
+            if (i > farthest) return false;
+            farthest = Math.max(farthest, i + nums[i]);
+            if (farthest >= last) return true;
+        }
+        return true;
+    }
+}
+```
+
+**Time Complexity:** `O(N)`
+
+---
+
+### Q2. Jump Game II — LeetCode #45
+
+**Question:**
+Given a 0-indexed array `nums` where reaching index `n - 1` is guaranteed, return the minimum number of jumps to reach the last index.
+
+**Examples:**
+* **Example 1:** Input: `nums = [2,3,1,1,4]` → Output: `2` (0→1→4).
+* **Example 2:** Input: `nums = [2,3,0,1,4]` → Output: `2` (0→1→4).
+
+**Java Code:**
+```java
+class Solution {
+    public int jump(int[] nums) {
+        int jumps = 0, curEnd = 0, farthest = 0;
+
+        for (int i = 0; i < nums.length - 1; i++) {
+            farthest = Math.max(farthest, i + nums[i]);
+            if (i == curEnd) {
+                jumps++;
+                curEnd = farthest;
+            }
+        }
+        return jumps;
+    }
+}
+```
+
+**Time Complexity:** `O(N)`
+
+---
+
+### Q3. Gas Station — LeetCode #134
+
+**Question:**
+Given `gas[i]` (fuel at station `i`) and `cost[i]` (fuel to travel from `i` to `i+1`) along a circular route, return the starting station index to complete the circuit clockwise once, or `-1` if impossible. If a solution exists, it is guaranteed unique.
+
+**Examples:**
+* **Example 1:** Input: `gas = [1,2,3,4,5], cost = [3,4,5,1,2]` → Output: `3` (start at 3: tank 4→3→6→7→8→0).
+* **Example 2:** Input: `gas = [2,3,4], cost = [3,4,3]` → Output: `-1` (total gas 9 < total cost 10).
+
+**Java Code:**
+```java
+class Solution {
+    public int canCompleteCircuit(int[] gas, int[] cost) {
+        int totalTank = 0, curTank = 0, start = 0;
+
+        for (int i = 0; i < gas.length; i++) {
+            int diff = gas[i] - cost[i];
+            totalTank += diff;
+            curTank += diff;
+            if (curTank < 0) {
+                start = i + 1;
+                curTank = 0;
+            }
+        }
+        return totalTank >= 0 ? start : -1;
+    }
+}
+```
+
+**Time Complexity:** `O(N)`
+
+---
+
+### Q4. Candy — LeetCode #135
+
+**Question:**
+Given `ratings[i]` for `n` children in a line, distribute candies so each child gets at least 1 candy and any child with a higher rating than an immediate neighbor gets strictly more candies than that neighbor. Return the minimum total candies.
+
+**Examples:**
+* **Example 1:** Input: `ratings = [1,0,2]` → Output: `5` (candies: `[2,1,2]`).
+* **Example 2:** Input: `ratings = [1,2,2]` → Output: `4` (candies: `[1,2,1]`).
+
+**Java Code:**
+```java
+class Solution {
+    public int candy(int[] ratings) {
+        int n = ratings.length;
+        int[] candies = new int[n];
+        Arrays.fill(candies, 1);
+
+        for (int i = 1; i < n; i++) {
+            if (ratings[i] > ratings[i - 1]) {
+                candies[i] = candies[i - 1] + 1;
+            }
+        }
+        for (int i = n - 2; i >= 0; i--) {
+            if (ratings[i] > ratings[i + 1]) {
+                candies[i] = Math.max(candies[i], candies[i + 1] + 1);
+            }
+        }
+        int total = 0;
+        for (int c : candies) total += c;
+        return total;
+    }
+}
+```
+
+**Time Complexity:** `O(N)`
+
+---
+
+### Q5. Non-overlapping Intervals — LeetCode #435
+
+**Question:**
+Given an array of intervals `[start, end]`, return the minimum number of intervals to remove so the rest are non-overlapping. Touching endpoints (`[1,2]` and `[2,3]`) are not overlapping.
+
+**Examples:**
+* **Example 1:** Input: `[[1,2],[2,3],[3,4],[1,3]]` → Output: `1` (remove `[1,3]`).
+* **Example 2:** Input: `[[1,2],[1,2],[1,2]]` → Output: `2`.
+
+**Java Code:**
+```java
+class Solution {
+    public int eraseOverlapIntervals(int[][] intervals) {
+        if (intervals.length == 0) return 0;
+        Arrays.sort(intervals, (a, b) -> Integer.compare(a[1], b[1]));
+
+        int kept = 1;
+        int prevEnd = intervals[0][1];
+
+        for (int i = 1; i < intervals.length; i++) {
+            if (intervals[i][0] >= prevEnd) {
+                kept++;
+                prevEnd = intervals[i][1];
+            }
+        }
+        return intervals.length - kept;
+    }
+}
+```
+
+**Time Complexity:** `O(N log N)`
+
+---
+
+### Q6. Minimum Number of Arrows to Burst Balloons — LeetCode #452
+
+**Question:**
+Balloons lie along the x-axis as horizontal intervals `[x_start, x_end]`. A vertical arrow shot at `x` bursts all balloons with `x_start <= x <= x_end`. Return the minimum number of arrows needed.
+
+**Examples:**
+* **Example 1:** Input: `[[10,16],[2,8],[1,6],[7,12]]` → Output: `2` (shoot at 6 and 12).
+* **Example 2:** Input: `[[1,2],[3,4],[5,6],[7,8]]` → Output: `4`.
+
+**Java Code:**
+```java
+class Solution {
+    public int findMinArrowShots(int[][] points) {
+        if (points.length == 0) return 0;
+        Arrays.sort(points, (a, b) -> Integer.compare(a[1], b[1]));
+
+        int arrows = 1;
+        int arrowPos = points[0][1];
+
+        for (int i = 1; i < points.length; i++) {
+            if (points[i][0] > arrowPos) {
+                arrows++;
+                arrowPos = points[i][1];
+            }
+        }
+        return arrows;
+    }
+}
+```
+
+**Time Complexity:** `O(N log N)`
+
+---
+
+### Q7. Partition Labels — LeetCode #763
+
+**Question:**
+Partition string `s` into as many parts as possible so that each letter appears in at most one part. Return a list of integers representing the size of these parts.
+
+**Examples:**
+* **Example 1:** Input: `s = "ababcbacadefegdehijhklij"` → Output: `[9,7,8]`.
+* **Example 2:** Input: `s = "eccbbbbdec"` → Output: `[10]`.
+
+**Java Code:**
+```java
+class Solution {
+    public List<Integer> partitionLabels(String s) {
+        int[] last = new int[26];
+        for (int i = 0; i < s.length(); i++) {
+            last[s.charAt(i) - 'a'] = i;
+        }
+        List<Integer> res = new ArrayList<>();
+        int start = 0, end = 0;
+
+        for (int i = 0; i < s.length(); i++) {
+            end = Math.max(end, last[s.charAt(i) - 'a']);
+            if (i == end) {
+                res.add(end - start + 1);
+                start = i + 1;
+            }
+        }
+        return res;
+    }
+}
+```
+
+**Time Complexity:** `O(N)`
+
+---
+
+### Q8. Valid Parenthesis String — LeetCode #678
+
+**Question:**
+Given a string containing `'('`, `')'`, and `'*'` (where `'*'` can be `'('`, `')'`, or empty `""`), return `true` if the string can be valid.
+
+**Examples:**
+* **Example 1:** Input: `s = "(*)"` → Output: `true`.
+* **Example 2:** Input: `s = "(*))"` → Output: `true`.
+
+**Java Code:**
+```java
+class Solution {
+    public boolean checkValidString(String s) {
+        int low = 0, high = 0;
+
+        for (char c : s.toCharArray()) {
+            if (c == '(') {
+                low++;
+                high++;
+            } else if (c == ')') {
+                low--;
+                high--;
+            } else { // '*'
+                low--;  // treat as ')'
+                high++; // treat as '('
+            }
+            if (high < 0) return false;
+            low = Math.max(low, 0);
+        }
+        return low == 0;
+    }
+}
+```
+
+**Time Complexity:** `O(N)`
+
+---
+
+### Q9. Two City Scheduling — LeetCode #1029
+
+**Question:**
+A company plans to interview `2n` people. `costs[i] = [aCost_i, bCost_i]` is the cost to fly person `i` to City A or City B. Return the minimum total cost to fly exactly `n` people to each city.
+
+**Examples:**
+* **Example 1:** Input: `[[10,20],[30,200],[400,50],[30,20]]` → Output: `110` (A: 0,1; B: 2,3).
+* **Example 2:** Input: `[[259,770],[448,54],[926,667],[184,139],[840,118],[577,469]]` → Output: `1859`.
+
+**Java Code:**
+```java
+class Solution {
+    public int twoCitySchedCost(int[][] costs) {
+        Arrays.sort(costs, (a, b) -> Integer.compare(a[0] - a[1], b[0] - b[1]));
+
+        int total = 0;
+        int n = costs.length / 2;
+
+        for (int i = 0; i < n; i++) {
+            total += costs[i][0] + costs[i + n][1];
+        }
+        return total;
+    }
+}
+```
+
+**Time Complexity:** `O(N log N)`
+
+---
+
+### Q10. Lemonade Change — LeetCode #860
+
+**Question:**
+Each lemonade costs `$5`. Customers pay with `$5`, `$10`, or `$20` bills in order. Starting with no change, return `true` if you can provide exact change to every customer.
+
+**Examples:**
+* **Example 1:** Input: `[5,5,5,10,20]` → Output: `true`.
+* **Example 2:** Input: `[5,5,10,10,20]` → Output: `false` (when customer pays `$20`, only two `$10`s remain, no `$5`s).
+
+**Java Code:**
+```java
+class Solution {
+    public boolean lemonadeChange(int[] bills) {
+        int five = 0, ten = 0;
+
+        for (int bill : bills) {
+            if (bill == 5) {
+                five++;
+            } else if (bill == 10) {
+                if (five == 0) return false;
+                five--;
+                ten++;
+            } else { // bill == 20
+                if (ten > 0 && five > 0) {
+                    ten--;
+                    five--;
+                } else if (five >= 3) {
+                    five -= 3;
+                } else {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+}
+```
+
+**Time Complexity:** `O(N)`

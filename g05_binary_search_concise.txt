@@ -1,0 +1,524 @@
+# 05 — Binary Search (14 Questions)
+
+## Q1: LeetCode #704 — Binary Search
+**Question:** Given an array of integers `nums` sorted in ascending order and an integer `target`, return the index of `target` if it exists, otherwise return `-1`. Must run in `O(log n)` time. Constraints: `1 ≤ nums.length ≤ 10^4`, unique integers.
+
+**Examples:**
+* **Example 1:** Input: `nums = [-1,0,3,5,9,12], target = 9` → Output: `4` (9 exists at index 4).
+* **Example 2:** Input: `nums = [-1,0,3,5,9,12], target = 2` → Output: `-1` (2 does not exist).
+
+**Code:**
+```java
+class Solution {
+    public int search(int[] nums, int target) {
+        int lo = 0, hi = nums.length - 1;
+        while (lo <= hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (nums[mid] == target) {
+                return mid;
+            } else if (nums[mid] > target) {
+                hi = mid - 1;
+            } else {
+                lo = mid + 1;
+            }
+        }
+        return -1;
+    }
+}
+```
+
+**Time Complexity:** O(log N) — halves the search space each iteration.
+
+---
+
+## Q2: LeetCode #34 — Find First and Last Position of Element in Sorted Array
+**Question:** Given a non-decreasing integer array `nums` and a `target`, find the starting and ending index of `target`. If not found, return `[-1, -1]`. Must run in `O(log n)`. Constraints: `0 ≤ nums.length ≤ 10^5`.
+
+**Examples:**
+* **Example 1:** Input: `nums = [5,7,7,8,8,10], target = 8` → Output: `[3, 4]`.
+* **Example 2:** Input: `nums = [5,7,7,8,8,10], target = 6` → Output: `[-1, -1]`.
+
+**Code:**
+```java
+class Solution {
+    public int[] searchRange(int[] nums, int target) {
+        int first = findBound(nums, target, true);
+        if (first == -1) return new int[]{-1, -1};
+        int last = findBound(nums, target, false);
+        return new int[]{first, last};
+    }
+
+    private int findBound(int[] nums, int target, boolean isFirst) {
+        int lo = 0, hi = nums.length - 1, ans = -1;
+        while (lo <= hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (nums[mid] == target) {
+                ans = mid;
+                if (isFirst) hi = mid - 1;
+                else lo = mid + 1;
+            } else if (nums[mid] > target) {
+                hi = mid - 1;
+            } else {
+                lo = mid + 1;
+            }
+        }
+        return ans;
+    }
+}
+```
+
+**Time Complexity:** O(log N) — two independent binary searches.
+
+---
+
+## Q3: LeetCode #33 — Search in Rotated Sorted Array
+**Question:** A strictly ascending array of distinct integers is rotated at an unknown pivot. Given the rotated array `nums` and `target`, return its index or `-1` in `O(log n)` time. Constraints: `1 ≤ nums.length ≤ 5000`.
+
+**Examples:**
+* **Example 1:** Input: `nums = [4,5,6,7,0,1,2], target = 0` → Output: `4`.
+* **Example 2:** Input: `nums = [4,5,6,7,0,1,2], target = 3` → Output: `-1`.
+
+**Code:**
+```java
+class Solution {
+    public int search(int[] nums, int target) {
+        int lo = 0, hi = nums.length - 1;
+        while (lo <= hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (nums[mid] == target) return mid;
+
+            if (nums[lo] <= nums[mid]) {
+                if (target >= nums[lo] && target < nums[mid]) {
+                    hi = mid - 1;
+                } else {
+                    lo = mid + 1;
+                }
+            } else {
+                if (target > nums[mid] && target <= nums[hi]) {
+                    lo = mid + 1;
+                } else {
+                    hi = mid - 1;
+                }
+            }
+        }
+        return -1;
+    }
+}
+```
+
+**Time Complexity:** O(log N) — one half eliminated each step.
+
+---
+
+## Q4: LeetCode #81 — Search in Rotated Sorted Array II
+**Question:** Same as LC #33, except `nums` may contain duplicate integers. Return `true` if `target` is in `nums`, else `false`. Constraints: `1 ≤ nums.length ≤ 5000`.
+
+**Examples:**
+* **Example 1:** Input: `nums = [2,5,6,0,0,1,2], target = 0` → Output: `true`.
+* **Example 2:** Input: `nums = [2,5,6,0,0,1,2], target = 3` → Output: `false`.
+
+**Code:**
+```java
+class Solution {
+    public boolean search(int[] nums, int target) {
+        int lo = 0, hi = nums.length - 1;
+        while (lo <= hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (nums[mid] == target) return true;
+
+            if (nums[lo] == nums[mid] && nums[mid] == nums[hi]) {
+                lo++;
+                hi--;
+                continue;
+            }
+            if (nums[lo] <= nums[mid]) {
+                if (target >= nums[lo] && target < nums[mid]) hi = mid - 1;
+                else lo = mid + 1;
+            } else {
+                if (target > nums[mid] && target <= nums[hi]) lo = mid + 1;
+                else hi = mid - 1;
+            }
+        }
+        return false;
+    }
+}
+```
+
+**Time Complexity:** O(log N) average, O(N) worst case when duplicates force linear shrinking.
+
+---
+
+## Q5: LeetCode #153 — Find Minimum in Rotated Sorted Array
+**Question:** A strictly ascending array of unique integers is rotated between 1 and `n` times. Find the minimum element in `O(log n)` time. Constraints: `1 ≤ n ≤ 5000`.
+
+**Examples:**
+* **Example 1:** Input: `nums = [3,4,5,1,2]` → Output: `1`.
+* **Example 2:** Input: `nums = [4,5,6,7,0,1,2]` → Output: `0`.
+
+**Code:**
+```java
+class Solution {
+    public int findMin(int[] nums) {
+        int lo = 0, hi = nums.length - 1;
+        while (lo < hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (nums[mid] > nums[hi]) {
+                lo = mid + 1;
+            } else {
+                hi = mid;
+            }
+        }
+        return nums[lo];
+    }
+}
+```
+
+**Time Complexity:** O(log N) — halves search window each step.
+
+---
+
+## Q6: LeetCode #875 — Koko Eating Bananas
+**Question:** Given `piles[i]` bananas in each pile and `h` hours, Koko chooses an integer eating speed `k` (bananas/hour) from one pile per hour. Return the minimum integer `k` so she finishes all bananas within `h` hours. Constraints: `1 ≤ piles.length ≤ 10^4`, `piles[i] ≤ 10^9`.
+
+**Examples:**
+* **Example 1:** Input: `piles = [3,6,7,11], h = 8` → Output: `4`.
+* **Example 2:** Input: `piles = [30,11,23,4,20], h = 5` → Output: `30`.
+
+**Code:**
+```java
+class Solution {
+    public int minEatingSpeed(int[] piles, int h) {
+        int lo = 1;
+        int hi = 0;
+        for (int p : piles) hi = Math.max(hi, p);
+        int ans = hi;
+
+        while (lo <= hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (canFinish(piles, h, mid)) {
+                ans = mid;
+                hi = mid - 1;
+            } else {
+                lo = mid + 1;
+            }
+        }
+        return ans;
+    }
+
+    private boolean canFinish(int[] piles, int h, int k) {
+        long hours = 0;
+        for (int p : piles) {
+            hours += (p + k - 1) / k;
+            if (hours > h) return false;
+        }
+        return true;
+    }
+}
+```
+
+**Time Complexity:** O(N log M) where M = max(piles).
+
+---
+
+## Q7: LeetCode #1011 — Capacity To Ship Packages Within D Days
+**Question:** Conveyor belt packages with weights `weights[i]` must be shipped in exact order within `days` days. Return the least weight capacity of the ship required. Constraints: `1 ≤ days ≤ weights.length ≤ 5×10^4`.
+
+**Examples:**
+* **Example 1:** Input: `weights = [1,2,3,4,5,6,7,8,9,10], days = 5` → Output: `15`.
+* **Example 2:** Input: `weights = [3,2,2,4,1,4], days = 3` → Output: `6`.
+
+**Code:**
+```java
+class Solution {
+    public int shipWithinDays(int[] weights, int days) {
+        int lo = 0, hi = 0;
+        for (int w : weights) {
+            lo = Math.max(lo, w);
+            hi += w;
+        }
+        int ans = hi;
+        while (lo <= hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (canShip(weights, days, mid)) {
+                ans = mid;
+                hi = mid - 1;
+            } else {
+                lo = mid + 1;
+            }
+        }
+        return ans;
+    }
+
+    private boolean canShip(int[] weights, int days, int cap) {
+        int usedDays = 1, curLoad = 0;
+        for (int w : weights) {
+            if (curLoad + w > cap) {
+                usedDays++;
+                curLoad = w;
+                if (usedDays > days) return false;
+            } else {
+                curLoad += w;
+            }
+        }
+        return true;
+    }
+}
+```
+
+**Time Complexity:** O(N log(S − M)) where S = sum, M = max weight.
+
+---
+
+## Q8: LeetCode #410 — Split Array Largest Sum
+**Question:** Split non-negative array `nums` into `k` non-empty contiguous subarrays to minimize the largest sum among the subarrays. Constraints: `1 ≤ nums.length ≤ 1000`, `0 ≤ nums[i] ≤ 10^6`.
+
+**Examples:**
+* **Example 1:** Input: `nums = [7,2,5,10,8], k = 2` → Output: `18` (`[7,2,5]` and `[10,8]`).
+* **Example 2:** Input: `nums = [1,2,3,4,5], k = 2` → Output: `9`.
+
+**Code:**
+```java
+class Solution {
+    public int splitArray(int[] nums, int k) {
+        long lo = 0, hi = 0;
+        for (int x : nums) {
+            lo = Math.max(lo, x);
+            hi += x;
+        }
+        long ans = hi;
+        while (lo <= hi) {
+            long mid = lo + (hi - lo) / 2;
+            if (canSplit(nums, k, mid)) {
+                ans = mid;
+                hi = mid - 1;
+            } else {
+                lo = mid + 1;
+            }
+        }
+        return (int) ans;
+    }
+
+    private boolean canSplit(int[] nums, int k, long maxSum) {
+        int pieces = 1;
+        long curSum = 0;
+        for (int x : nums) {
+            if (curSum + x > maxSum) {
+                pieces++;
+                curSum = x;
+                if (pieces > k) return false;
+            } else {
+                curSum += x;
+            }
+        }
+        return true;
+    }
+}
+```
+
+**Time Complexity:** O(N log S) where S = sum(nums).
+
+---
+
+## Q9: LeetCode #162 — Find Peak Element
+**Question:** A peak element is strictly greater than its neighbors. Given `nums` where `nums[-1] = nums[n] = -∞` and `nums[i] ≠ nums[i+1]`, return the index of any peak in `O(log n)` time. Constraints: `1 ≤ n ≤ 1000`.
+
+**Examples:**
+* **Example 1:** Input: `nums = [1,2,3,1]` → Output: `2` (3 is a peak).
+* **Example 2:** Input: `nums = [1,2,1,3,5,6,4]` → Output: `5` (or `1`).
+
+**Code:**
+```java
+class Solution {
+    public int findPeakElement(int[] nums) {
+        int lo = 0, hi = nums.length - 1;
+        while (lo < hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (nums[mid] < nums[mid + 1]) {
+                lo = mid + 1;
+            } else {
+                hi = mid;
+            }
+        }
+        return lo;
+    }
+}
+```
+
+**Time Complexity:** O(log N) — halves range each step.
+
+---
+
+## Q10: LeetCode #74 — Search a 2D Matrix
+**Question:** Given an `m × n` integer matrix where each row is sorted and the first element of each row is greater than the last element of the previous row, return `true` if `target` is in `matrix` in `O(log(m × n))` time.
+
+**Examples:**
+* **Example 1:** Input: `matrix = [[1,3,5,7],[10,11,16,20],[23,30,34,60]], target = 3` → Output: `true`.
+* **Example 2:** Input: `matrix = [[1,3,5,7],[10,11,16,20],[23,30,34,60]], target = 13` → Output: `false`.
+
+**Code:**
+```java
+class Solution {
+    public boolean searchMatrix(int[][] matrix, int target) {
+        int m = matrix.length, n = matrix[0].length;
+        int lo = 0, hi = m * n - 1;
+
+        while (lo <= hi) {
+            int mid = lo + (hi - lo) / 2;
+            int val = matrix[mid / n][mid % n];
+            if (val == target) return true;
+            else if (val > target) hi = mid - 1;
+            else lo = mid + 1;
+        }
+        return false;
+    }
+}
+```
+
+**Time Complexity:** O(log(M × N)) — single binary search over virtual 1D array.
+
+---
+
+## Q11: LeetCode #240 — Search a 2D Matrix II
+**Question:** Given an `m × n` matrix where every row is sorted left-to-right and every column is sorted top-to-bottom, return `true` if `target` exists.
+
+**Examples:**
+* **Example 1:** Input: `matrix = [[1,4,7,11,15],[2,5,8,12,19],[3,6,9,16,22],[10,13,14,17,24],[18,21,23,26,30]], target = 5` → Output: `true`.
+* **Example 2:** Input: Same matrix, `target = 20` → Output: `false`.
+
+**Code:**
+```java
+class Solution {
+    public boolean searchMatrix(int[][] matrix, int target) {
+        int r = 0;
+        int c = matrix[0].length - 1;
+
+        while (r < matrix.length && c >= 0) {
+            int val = matrix[r][c];
+            if (val == target) return true;
+            else if (val > target) c--;
+            else r++;
+        }
+        return false;
+    }
+}
+```
+
+**Time Complexity:** O(M + N) — eliminates one full row or column each step.
+
+---
+
+## Q12: LeetCode #4 — Median of Two Sorted Arrays
+**Question:** Given two sorted arrays `nums1` (size `m`) and `nums2` (size `n`), return the median of the merged array in `O(log(min(m, n)))` time. Constraints: `0 ≤ m, n ≤ 1000`.
+
+**Examples:**
+* **Example 1:** Input: `nums1 = [1,3], nums2 = [2]` → Output: `2.0`.
+* **Example 2:** Input: `nums1 = [1,2], nums2 = [3,4]` → Output: `2.5`.
+
+**Code:**
+```java
+class Solution {
+    public double findMedianSortedArrays(int[] nums1, int[] nums2) {
+        if (nums1.length > nums2.length) {
+            return findMedianSortedArrays(nums2, nums1);
+        }
+        int m = nums1.length, n = nums2.length;
+        int totalLeft = (m + n + 1) / 2;
+        int lo = 0, hi = m;
+
+        while (lo <= hi) {
+            int i = lo + (hi - lo) / 2;
+            int j = totalLeft - i;
+
+            int L1 = (i == 0) ? Integer.MIN_VALUE : nums1[i - 1];
+            int R1 = (i == m) ? Integer.MAX_VALUE : nums1[i];
+            int L2 = (j == 0) ? Integer.MIN_VALUE : nums2[j - 1];
+            int R2 = (j == n) ? Integer.MAX_VALUE : nums2[j];
+
+            if (L1 <= R2 && L2 <= R1) {
+                if ((m + n) % 2 == 1) return Math.max(L1, L2);
+                return (Math.max(L1, L2) + Math.min(R1, R2)) / 2.0;
+            } else if (L1 > R2) {
+                hi = i - 1;
+            } else {
+                lo = i + 1;
+            }
+        }
+        throw new IllegalArgumentException("Input arrays not sorted");
+    }
+}
+```
+
+**Time Complexity:** O(log(min(M, N))) — binary search on shorter array only.
+
+---
+
+## Q13: LeetCode #540 — Single Element in a Sorted Array
+**Question:** A sorted array contains every element exactly twice except for one element appearing once. Return that single element in `O(log n)` time and `O(1)` space. Constraints: `1 ≤ n ≤ 10^5`.
+
+**Examples:**
+* **Example 1:** Input: `nums = [1,1,2,3,3,4,4,8,8]` → Output: `2`.
+* **Example 2:** Input: `nums = [3,3,7,7,10,11,11]` → Output: `10`.
+
+**Code:**
+```java
+class Solution {
+    public int singleNonDuplicate(int[] nums) {
+        int lo = 0, hi = nums.length - 1;
+        while (lo < hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (mid % 2 == 1) mid--;
+            if (nums[mid] == nums[mid + 1]) {
+                lo = mid + 2;
+            } else {
+                hi = mid;
+            }
+        }
+        return nums[lo];
+    }
+}
+```
+
+**Time Complexity:** O(log N) — eliminates half the pairs per iteration.
+
+---
+
+## Q14: LeetCode #981 — Time Based Key-Value Store
+**Question:** Design a data structure with `set(key, value, timestamp)` and `get(key, timestamp)` returning the value with the largest `timestamp_prev ≤ timestamp` (or `""` if none exists). All `set` timestamps for a given key are strictly increasing.
+
+**Examples:**
+* **Example 1:** `set("foo","bar",1)` → `get("foo",1)="bar"`, `get("foo",3)="bar"`, `set("foo","bar2",4)` → `get("foo",4)="bar2"`.
+* **Example 2:** Same state → `get("foo",0)=""` (no timestamp ≤ 0).
+
+**Code:**
+```java
+class TimeMap {
+    private static class Entry {
+        int ts; String val;
+        Entry(int ts, String val) { this.ts = ts; this.val = val; }
+    }
+    private final Map<String, List<Entry>> map = new HashMap<>();
+
+    public void set(String key, String value, int timestamp) {
+        map.computeIfAbsent(key, k -> new ArrayList<>()).add(new Entry(timestamp, value));
+    }
+
+    public String get(String key, int timestamp) {
+        List<Entry> list = map.get(key);
+        if (list == null) return "";
+        int lo = 0, hi = list.size() - 1;
+        String ans = "";
+        while (lo <= hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (list.get(mid).ts <= timestamp) {
+                ans = list.get(mid).val;
+                lo = mid + 1;
+            } else {
+                hi = mid - 1;
+            }
+        }
+        return ans;
+    }
+}
+```
+
+**Time Complexity:** `set`: O(1) amortized; `get`: O(log K) where K = writes for key.

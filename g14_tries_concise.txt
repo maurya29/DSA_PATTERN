@@ -1,0 +1,386 @@
+# 14 — Tries (Prefix Trees)
+
+## Q1: Implement Trie (Prefix Tree) — LeetCode #208
+
+**Question:**
+Implement the `Trie` class with `insert(String word)`, `search(String word)` (returns `true` if the exact word is in the trie), and `startsWith(String prefix)` (returns `true` if there is any previously inserted word that has `prefix`). Constraints: `1 <= word.length, prefix.length <= 2000`; lowercase English letters only; at most `3 * 10^4` total calls.
+
+**Examples:**
+* **Example 1:** Input: `["Trie","insert","search","search","startsWith","insert","search"]`, `[[],["apple"],["apple"],["app"],["app"],["app"],["app"]]` → Output: `[null,null,true,false,true,null,true]`. Explanation: `"app"` is a prefix of `"apple"` before it is inserted as a word.
+* **Example 2:** Input: `insert("a"), search("a"), startsWith("a")` → Output: `true, true`. Explanation: Single-character word matches both exact search and prefix.
+
+**Code (Java):**
+```java
+class Trie {
+    private static class TrieNode {
+        TrieNode[] children = new TrieNode[26];
+        boolean isEnd = false;
+    }
+
+    private final TrieNode root;
+
+    public Trie() {
+        this.root = new TrieNode();
+    }
+
+    public void insert(String word) {
+        TrieNode node = root;
+        for (int i = 0; i < word.length(); i++) {
+            int idx = word.charAt(i) - 'a';
+            if (node.children[idx] == null) {
+                node.children[idx] = new TrieNode();
+            }
+            node = node.children[idx];
+        }
+        node.isEnd = true; // Only set true at the final character
+    }
+
+    public boolean search(String word) {
+        TrieNode node = findNode(word);
+        return node != null && node.isEnd; // Must check isEnd
+    }
+
+    public boolean startsWith(String prefix) {
+        return findNode(prefix) != null; // Any non-null path suffices
+    }
+
+    private TrieNode findNode(String s) {
+        TrieNode node = root;
+        for (int i = 0; i < s.length(); i++) {
+            int idx = s.charAt(i) - 'a';
+            if (node.children[idx] == null) return null;
+            node = node.children[idx];
+        }
+        return node;
+    }
+}
+```
+
+**Time Complexity:** `O(L)` per operation (`L` = string length).
+
+---
+
+## Q2: Design Add and Search Words Data Structure — LeetCode #211
+
+**Question:**
+Design a data structure supporting `addWord(String word)` and `search(String word)`, where `word` in `search` may contain dots `'.'` that match any single lowercase letter. Constraints: `1 <= word.length <= 25`; at most 2 dots in any search query; up to `10^4` calls.
+
+**Examples:**
+* **Example 1:** Add `"bad"`, `"dad"`, `"mad"`. Search `"pad"` → `false`, `"bad"` → `true`, `".ad"` → `true`, `"b.."` → `true`.
+* **Example 2:** Add `"a"`. Search `"."` → `true`, `".."` → `false`. Explanation: Length must match exact end-of-word.
+
+**Code (Java):**
+```java
+class WordDictionary {
+    private static class TrieNode {
+        TrieNode[] children = new TrieNode[26];
+        boolean isEnd = false;
+    }
+
+    private final TrieNode root = new TrieNode();
+
+    public void addWord(String word) {
+        TrieNode node = root;
+        for (int i = 0; i < word.length(); i++) {
+            int idx = word.charAt(i) - 'a';
+            if (node.children[idx] == null) node.children[idx] = new TrieNode();
+            node = node.children[idx];
+        }
+        node.isEnd = true;
+    }
+
+    public boolean search(String word) {
+        return dfs(word, 0, root); // Recursive DFS for wildcard branching
+    }
+
+    private boolean dfs(String word, int i, TrieNode node) {
+        if (i == word.length()) return node.isEnd;
+        char c = word.charAt(i);
+        if (c == '.') {
+            for (TrieNode child : node.children) {
+                if (child != null && dfs(word, i + 1, child)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+        int idx = c - 'a';
+        return node.children[idx] != null && dfs(word, i + 1, node.children[idx]);
+    }
+}
+```
+
+**Time Complexity:** `O(L)` for `addWord` and literal `search`; worst-case `O(26^D * L)` for `search` with `D` dots (capped at `26^2 * L` when `D <= 2`).
+
+---
+
+## Q3: Word Search II — LeetCode #212
+
+**Question:**
+Given an `m x n` board of characters and a list of strings `words`, return all words on the board. Each word must be constructed from sequentially adjacent cells (horizontally or vertically), using each cell at most once per word. Constraints: `1 <= m, n <= 12`; `1 <= words.length <= 3 * 10^4`; `1 <= words[i].length <= 10`.
+
+**Examples:**
+* **Example 1:** Board: `[["o","a","a","n"],["e","t","a","e"],["i","h","k","r"],["i","f","l","v"]]`, words: `["oath","pea","eat","rain"]` → Output: `["eat","oath"]`.
+* **Example 2:** Board: `[["a","b"],["c","d"]]`, words: `["abcb"]` → Output: `[]`. Explanation: Cannot reuse cell `'b'`.
+
+**Code (Java):**
+```java
+import java.util.*;
+
+class Solution {
+    private static class TrieNode {
+        TrieNode[] children = new TrieNode[26];
+        String word = null; // Store full word instead of boolean
+    }
+
+    public List<String> findWords(char[][] board, String[] words) {
+        TrieNode root = new TrieNode();
+        for (String w : words) {
+            TrieNode curr = root;
+            for (int i = 0; i < w.length(); i++) {
+                int idx = w.charAt(i) - 'a';
+                if (curr.children[idx] == null) curr.children[idx] = new TrieNode();
+                curr = curr.children[idx];
+            }
+            curr.word = w; // End marker holds string
+        }
+
+        List<String> res = new ArrayList<>();
+        for (int r = 0; r < board.length; r++) {
+            for (int c = 0; c < board[0].length; c++) {
+                if (root.children[board[r][c] - 'a'] != null) {
+                    dfs(board, r, c, root, res);
+                }
+            }
+        }
+        return res;
+    }
+
+    private void dfs(char[][] board, int r, int c, TrieNode parent, List<String> res) {
+        char ch = board[r][c];
+        TrieNode curr = parent.children[ch - 'a'];
+        if (curr.word != null) {
+            res.add(curr.word);
+            curr.word = null; // Deduplicate without a HashSet
+        }
+
+        board[r][c] = '#'; // Mark visited in-place
+        int[] dr = {-1, 1, 0, 0};
+        int[] dc = {0, 0, -1, 1};
+        for (int d = 0; d < 4; d++) {
+            int nr = r + dr[d], nc = c + dc[d];
+            if (nr >= 0 && nr < board.length && nc >= 0 && nc < board[0].length) {
+                char nextCh = board[nr][nc];
+                if (nextCh != '#' && curr.children[nextCh - 'a'] != null) {
+                    dfs(board, nr, nc, curr, res);
+                }
+            }
+        }
+        board[r][c] = ch; // Restore cell
+
+        // Leaf pruning optimization: drop exhausted branch
+        boolean hasChild = false;
+        for (TrieNode child : curr.children) {
+            if (child != null) { hasChild = true; break; }
+        }
+        if (!hasChild && curr.word == null) {
+            parent.children[ch - 'a'] = null;
+        }
+    }
+}
+```
+
+**Time Complexity:** `O(M * N * 4 * 3^(L-1))` worst case (`L` = max word length), heavily pruned in practice.
+
+---
+
+## Q4: Replace Words — LeetCode #648
+
+**Question:**
+Given a dictionary of root words and a sentence consisting of space-separated words, replace every successor word in the sentence with the **shortest** root in the dictionary that forms its prefix. Constraints: `1 <= dictionary.length <= 1000`; `1 <= sentence.length <= 10^6`; lowercase letters only.
+
+**Examples:**
+* **Example 1:** Dict: `["cat","bat","rat"]`, Sentence: `"the cattle was rattled by the battery"` → Output: `"the cat was rat by the bat"`.
+* **Example 2:** Dict: `["a","b","c"]`, Sentence: `"aadsfasf absbs bbab cadsfafs"` → Output: `"a a b c"`. Explanation: Shortest prefix wins immediately.
+
+**Code (Java):**
+```java
+import java.util.*;
+
+class Solution {
+    private static class TrieNode {
+        TrieNode[] children = new TrieNode[26];
+        boolean isEnd = false;
+    }
+
+    private final TrieNode root = new TrieNode();
+
+    public String replaceWords(List<String> dictionary, String sentence) {
+        for (String w : dictionary) {
+            TrieNode node = root;
+            for (int i = 0; i < w.length(); i++) {
+                int idx = w.charAt(i) - 'a';
+                if (node.children[idx] == null) node.children[idx] = new TrieNode();
+                node = node.children[idx];
+            }
+            node.isEnd = true;
+        }
+
+        String[] words = sentence.split(" ");
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < words.length; i++) {
+            if (i > 0) sb.append(' ');
+            sb.append(findShortestRoot(words[i]));
+        }
+        return sb.toString();
+    }
+
+    private String findShortestRoot(String word) {
+        TrieNode node = root;
+        for (int i = 0; i < word.length(); i++) {
+            int idx = word.charAt(i) - 'a';
+            if (node.children[idx] == null) return word;
+            node = node.children[idx];
+            if (node.isEnd) {
+                return word.substring(0, i + 1); // Shortest prefix found
+            }
+        }
+        return word;
+    }
+}
+```
+
+**Time Complexity:** `O(D + S)` where `D` = total characters in dictionary and `S` = length of sentence.
+
+---
+
+## Q5: Maximum XOR of Two Numbers in an Array — LeetCode #421
+
+**Question:**
+Given an integer array `nums`, return the maximum result of `nums[i] ^ nums[j]` where `0 <= i <= j < n`. Constraints: `1 <= nums.length <= 2 * 10^5`; `0 <= nums[i] <= 2^31 - 1`.
+
+**Examples:**
+* **Example 1:** Input: `nums = [3,10,5,25,2,8]` → Output: `28`. Explanation: `5 ^ 25 = 28`.
+* **Example 2:** Input: `nums = [14,70,53,83,49,91,36,80,92,51,66,70]` → Output: `127`.
+
+**Code (Java):**
+```java
+class Solution {
+    private static class TrieNode {
+        TrieNode[] children = new TrieNode[2]; // Binary alphabet {0, 1}
+    }
+
+    public int findMaximumXOR(int[] nums) {
+        TrieNode root = new TrieNode();
+        int maxXor = 0;
+
+        for (int num : nums) {
+            // Insert current number (MSB to LSB)
+            TrieNode node = root;
+            for (int b = 30; b >= 0; b--) {
+                int bit = (num >> b) & 1;
+                if (node.children[bit] == null) {
+                    node.children[bit] = new TrieNode();
+                }
+                node = node.children[bit];
+            }
+
+            // Greedy opposite-bit traversal for max XOR
+            TrieNode qNode = root;
+            int currXor = 0;
+            for (int b = 30; b >= 0; b--) {
+                int bit = (num >> b) & 1;
+                int want = 1 - bit;
+                if (qNode.children[want] != null) {
+                    currXor |= (1 << b);
+                    qNode = qNode.children[want];
+                } else {
+                    qNode = qNode.children[bit];
+                }
+            }
+            maxXor = Math.max(maxXor, currXor);
+        }
+        return maxXor;
+    }
+}
+```
+
+**Time Complexity:** `O(31 * N) = O(N)`.
+
+---
+
+## Q6: Design Search Autocomplete System — LeetCode #642
+
+**Question:**
+Design a search autocomplete system initialized with historical `sentences` and their search frequencies (`times`). On each call to `input(char c)`: if `c == '#'`, save the current sentence (incrementing its frequency by 1) and return an empty list; otherwise, return the top 3 historical sentences with that prefix, ordered by frequency descending and then ASCII lexicographical order ascending. Constraints: Lowercase letters + space `' '`; up to 100 initial sentences; up to 5000 calls.
+
+**Examples:**
+* **Example 1:** Init: `["i love you", "island", "iroman", "i love leetcode"]`, `[5,3,2,2]`. `input('i')` → `["i love you","island","i love leetcode"]`.
+* **Example 2:** Continuing: `input(' ')` → `["i love you","i love leetcode"]`. `input('a')` → `[]`. `input('#')` → `[]` (saves `"i a"` with count 1).
+
+**Code (Java):**
+```java
+import java.util.*;
+
+class AutocompleteSystem {
+    private static class TrieNode {
+        Map<Character, TrieNode> children = new HashMap<>(); // Supports spaces
+        Map<String, Integer> counts = new HashMap<>();       // Prefix freq map
+    }
+
+    private final TrieNode root = new TrieNode();
+    private TrieNode currNode = root;
+    private StringBuilder currInput = new StringBuilder();
+
+    public AutocompleteSystem(String[] sentences, int[] times) {
+        for (int i = 0; i < sentences.length; i++) {
+            insert(sentences[i], times[i]);
+        }
+    }
+
+    private void insert(String sentence, int count) {
+        TrieNode node = root;
+        for (int i = 0; i < sentence.length(); i++) {
+            char c = sentence.charAt(i);
+            node = node.children.computeIfAbsent(c, k -> new TrieNode());
+            node.counts.put(sentence, node.counts.getOrDefault(sentence, 0) + count);
+        }
+    }
+
+    public List<String> input(char c) {
+        if (c == '#') {
+            insert(currInput.toString(), 1);
+            currInput.setLength(0);
+            currNode = root;
+            return Collections.emptyList();
+        }
+
+        currInput.append(c);
+        if (currNode == null || !currNode.children.containsKey(c)) {
+            currNode = null;
+            return Collections.emptyList();
+        }
+        currNode = currNode.children.get(c);
+
+        // Top-3 using min-heap (worst candidate at top)
+        PriorityQueue<Map.Entry<String, Integer>> pq = new PriorityQueue<>((a, b) -> {
+            if (!a.getValue().equals(b.getValue())) {
+                return a.getValue() - b.getValue(); // Lower freq pops first
+            }
+            return b.getKey().compareTo(a.getKey()); // Lexicographically larger pops first
+        });
+
+        for (Map.Entry<String, Integer> entry : currNode.counts.entrySet()) {
+            pq.offer(entry);
+            if (pq.size() > 3) pq.poll();
+        }
+
+        List<String> res = new ArrayList<>(pq.size());
+        while (!pq.isEmpty()) res.add(pq.poll().getKey());
+        Collections.reverse(res);
+        return res;
+    }
+}
+```
+
+**Time Complexity:** `O(L)` per `insert`; `O(K log 3) = O(K)` per `input(c)` where `K` is the number of unique sentences matching that prefix.
